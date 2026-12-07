@@ -152,6 +152,22 @@ button.act{min-height:34px;font-weight:700;border:1.5px solid var(--acc);backgro
 .as{font-size:13px;color:var(--mut)}
 .add select{min-width:0}
 .sel3{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.bar .btn{display:inline-flex;align-items:center;flex:1 1 auto;justify-content:center}
+.f2{display:grid;gap:4px;font-size:13px;color:var(--mut);flex:1 1 140px}
+.f2 span{font-size:13px;white-space:nowrap}
+.sheetBg{position:fixed;inset:0;background:rgba(0,0,0,.38);z-index:30}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;background:var(--bg);border-radius:22px 22px 0 0;max-height:88vh;max-height:88dvh;overflow:auto;padding:8px max(18px,env(safe-area-inset-left)) max(22px,env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.18);max-width:760px;margin:0 auto;display:grid;gap:12px;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:2px auto 0}
+.shHead{display:flex;justify-content:space-between;align-items:center}
+.shHead h2{font-size:20px;margin:0}
+.shLead{margin:0;font-size:14px;color:var(--mut)}
+.btn.big{min-height:54px;font-size:17px;width:100%}
+.shSub{border-top:1.5px solid var(--line)}
+.shSub>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700;font-size:15px}
+.shBody{display:grid;gap:10px;padding-bottom:6px}
+.shBody textarea{min-height:80px;font-size:14px}
 .set h3{font-size:16px;margin:26px 0 8px}
 .set .card{background:var(--card);border-radius:16px;padding:14px 16px;display:grid;gap:10px}
 .set label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
@@ -259,55 +275,27 @@ button.act{min-height:34px;font-weight:700;border:1.5px solid var(--acc);backgro
 </section>
 
 <section class="pane wrap" data-pane="events" hidden>
-  <form class="add" id="fEvent">
+  <div class="bar">
+    <button class="btn acc" data-act="evOpen" id="evOpenB">＋ 새 일정</button>
+    <button class="btn line" data-act="openImp"><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px;margin-right:4px"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>네이버에서 가져오기</button>
+  </div>
+  <form class="add" id="fEvent" hidden>
     <input id="evT" placeholder="일정 제목" required autocomplete="off" aria-label="일정 제목">
     <div class="row">
-      <input type="date" id="evD" required aria-label="날짜">
-      <input type="time" id="evH" aria-label="시간 (비우면 종일)">
+      <label class="f2"><span>날짜</span><input type="date" id="evD" required></label>
+      <label class="f2"><span>시간 · 비우면 종일</span><input type="time" id="evH"></label>
     </div>
-    <div class="row">
-      <input id="evN" placeholder="장소나 메모 (선택)" autocomplete="off" aria-label="장소나 메모">
-      <button class="btn">추가</button>
-    </div>
+    <input id="evN" placeholder="장소나 메모 (선택)" autocomplete="off" aria-label="장소나 메모">
+    <div class="row" style="justify-content:flex-end"><button type="button" class="btn line" data-act="evClose">닫기</button><button class="btn">추가</button></div>
   </form>
-  <details class="imp" id="impBox"><summary><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>네이버 캘린더에서 가져오기</summary>
-    <div class="impb">
-      <p>아이폰 단축어로 네이버 일정이나 기념일을 복사한 뒤 첫 번째 버튼을 누르세요. 일정과 기념일은 앱이 알아서 나눠 담아요. 다시 가져오면 바뀐 일정이 새로 고쳐져요.</p>
-      <div class="row"><button class="btn acc" data-act="impClip">복사한 내용 가져오기</button><button class="btn line" data-act="impFile">.ics 파일 고르기</button></div>
-      <input type="file" id="impF" accept=".ics,text/calendar,text/plain" hidden>
-      <textarea id="impT" placeholder="버튼이 안 되면 여기에 길게 눌러 붙여넣기" aria-label="가져올 일정 붙여넣기"></textarea>
-      <div class="row"><button class="btn line" data-act="impText">붙여넣은 내용 가져오기</button><button class="btn line" data-act="impAnnText">붙여넣은 내용을 기념일로</button></div>
-      <div class="row"><button class="btn line" data-act="impAnnClip">복사한 기념일 가져오기</button></div>
-      <p id="impLast"></p>
-      <details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">아이폰 단축어 만들기 (처음 한 번)</summary>
-        <ol class="steps">
-          <li>먼저 설정 화면의 안내대로 아이폰 캘린더에 네이버 캘린더(CalDAV)를 연결해 두세요.</li>
-          <li><b>단축어</b> 앱 → <b>+</b> → 이름을 '네이버 일정 복사'로 정해요.</li>
-          <li><b>캘린더 이벤트 찾기</b> 동작을 추가하고 필터를 넣어요: 캘린더가 <b>네이버 캘린더</b>, 시작일이 <b>다음 30일</b> 이내. 정렬은 시작일, 오래된 항목 먼저.</li>
-          <li><b>각 항목을 반복</b> 동작을 추가해요.</li>
-          <li>반복 안에 <b>텍스트</b> 동작을 넣고, 반복 항목의 속성을 골라 이렇게 적어요:<br><code>시작일 | 종료일 | 제목 | 위치</code></li>
-          <li>반복이 끝난 다음에 <b>텍스트 결합</b>(구분자: 새로운 줄)과 <b>클립보드에 복사</b>를 차례로 추가해요.</li>
-          <li>이제 단축어를 실행하고 이 앱에서 '복사한 일정 가져오기'를 누르면 돼요. 단축어를 홈 화면에 추가하거나 Siri에게 "네이버 일정 복사"라고 말해도 돼요.</li>
-        </ol>
-        <p class="small" style="margin-top:6px">iOS 버전에 따라 동작 이름이 조금 다를 수 있어요. 날짜 형식은 바꾸지 않아도 앱이 알아서 읽어요.</p>
-        <p style="margin-top:10px;font-weight:700;color:var(--ink)">네이버 기념일도 가져오려면</p>
-        <ol class="steps">
-          <li>단축어 앱에서 '네이버 일정 복사'를 길게 누르고 <b>복제</b>해요. 이름은 '네이버 기념일 복사'로 바꿔요.</li>
-          <li>캘린더 조건을 네이버의 <b>기념일 캘린더</b>로 바꾸고, 30일을 <b>365일</b>로 바꿔요.</li>
-          <li>텍스트 동작의 맨 앞에 <code>기념일 | </code>을 직접 입력해요. 다 쓰면 <code>기념일 | 시작일 | 종료일 | 제목 | 위치</code>가 돼요. 이 표시가 있어야 앱이 기념일로 알아봐요.</li>
-          <li>실행한 뒤 이 앱에서 <b>복사한 내용 가져오기</b>를 누르면 기념일 탭에 들어가요. 기존 일정은 그대로 남아요.</li>
-        </ol>
-        <p class="small" style="margin-top:6px">아이폰 캘린더 앱의 캘린더 목록에서 네이버 아래에 기념일 캘린더가 보이지 않으면, 네이버가 그 캘린더를 아이폰에 보내 주지 않는 거예요. 그럴 때는 기념일 탭에서 직접 만들어 네이버로 보내세요.</p>
-      </details>
-    </div>
-  </details>
   <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:4px"><h2 style="margin:0">다가오는 일정</h2><button class="nv" data-act="icsAll">전체를 네이버 캘린더로</button></div>
   <div id="evL"></div>
   <details style="margin-top:24px"><summary style="cursor:pointer;color:var(--mut);min-height:44px;display:flex;align-items:center">지난 일정</summary><div id="evP"></div></details>
 </section>
 
 <section class="pane wrap" data-pane="anniv" hidden>
-  <form class="add" id="fAnn">
+  <div class="bar"><button class="btn acc" data-act="anOpen" id="anOpenB">＋ 새 기념일</button></div>
+  <form class="add" id="fAnn" hidden>
     <input id="anT" placeholder="예: 엄마 생신, 결혼기념일" required autocomplete="off" aria-label="기념일 이름">
     <div class="row">
       <select id="anK" aria-label="종류" style="flex:1 1 140px"><option value="birth">생일</option><option value="anniv">기념일</option><option value="memorial">기일</option><option value="count">날짜 세기 (100일 등)</option></select>
@@ -319,7 +307,7 @@ button.act{min-height:34px;font-weight:700;border:1.5px solid var(--acc);backgro
       <input id="anY" type="number" inputmode="numeric" min="1900" max="2100" placeholder="연도 (선택)" aria-label="연도">
     </div>
     <p class="small" id="anHint" style="margin:0">연도를 넣으면 나이나 몇 주년인지 알려드려요.</p>
-    <div class="row" style="justify-content:flex-end"><button class="btn">기념일 추가</button></div>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="btn line" data-act="anClose">닫기</button><button class="btn">기념일 추가</button></div>
   </form>
   <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:4px"><h2 style="margin:0">다가오는 순서</h2><button class="nv" data-act="annIcsAll">전체를 네이버 캘린더로</button></div>
   <ul class="list" id="anL2"></ul>
@@ -404,9 +392,42 @@ button.act{min-height:34px;font-weight:700;border:1.5px solid var(--acc);backgro
       <li>홈 화면의 아이콘으로 열면 일반 앱처럼 전체 화면으로 열리고, 인터넷이 없어도 동작해요.</li>
     </ol>
   </div>
-  <p class="small" style="text-align:center;margin-top:24px">개인비서 단독 앱 · 버전 1.3.1</p>
+  <p class="small" style="text-align:center;margin-top:24px">개인비서 단독 앱 · 버전 1.4</p>
 </section>
 </main>
+
+<div class="sheetBg" id="sheetBg" hidden></div>
+<section class="sheet" id="impSheet" role="dialog" aria-modal="true" aria-labelledby="impTitle" hidden>
+  <div class="grab"></div>
+  <div class="shHead"><h2 id="impTitle">네이버에서 가져오기</h2><button class="ghost" data-act="closeImp" aria-label="닫기">✕</button></div>
+  <p class="shLead">단축어로 일정이나 기념일을 복사한 뒤 아래 버튼을 누르세요. 일정과 기념일은 앱이 알아서 나눠 담아요.</p>
+  <button class="btn acc big" data-act="impClip">복사한 내용 가져오기</button>
+  <p id="impLast" class="small"></p>
+  <details class="shSub"><summary>다른 방법 (붙여넣기 · .ics 파일)</summary>
+    <div class="shBody">
+      <textarea id="impT" placeholder="복사한 내용을 여기에 길게 눌러 붙여넣기" aria-label="가져올 일정 붙여넣기"></textarea>
+      <div class="row"><button class="btn line" data-act="impText">붙여넣은 내용 가져오기</button><button class="btn line" data-act="impFile">.ics 파일 고르기</button></div>
+      <input type="file" id="impF" accept=".ics,text/calendar,text/plain" hidden>
+    </div>
+  </details>
+  <details class="shSub"><summary>단축어 만드는 법 (처음 한 번)</summary>
+    <div class="shBody">
+      <p class="small" style="font-weight:700;color:var(--ink)">일정 단축어 '네이버 일정 복사'</p>
+      <ol class="steps">
+        <li>설정 화면의 안내대로 아이폰 캘린더에 네이버 캘린더(CalDAV)를 연결해 두세요.</li>
+        <li><b>캘린더 이벤트 찾기</b>: 캘린더가 네이버 캘린더, 시작일이 다음 30일 이내, 시작일 오래된 순.</li>
+        <li><b>각 항목을 반복</b> 안에 <b>텍스트</b>: <code>시작일 | 종료일 | 제목 | 위치</code></li>
+        <li>반복 종료 뒤에 <b>텍스트 결합</b>(새로운 줄) → <b>클립보드에 복사</b></li>
+      </ol>
+      <p class="small" style="font-weight:700;color:var(--ink);margin-top:10px">기념일 단축어 '네이버 기념일 복사'</p>
+      <ol class="steps">
+        <li>일정 단축어를 복제해서 캘린더를 네이버 기념일 캘린더로, 30일을 365일로 바꿔요.</li>
+        <li>텍스트 맨 앞에 <code>기념일 |</code>을 붙여요.</li>
+      </ol>
+      <p class="small" style="margin-top:6px">두 단축어는 하나씩 실행하고 그때마다 가져오세요. 클립보드에는 마지막에 복사한 것만 남아요.</p>
+    </div>
+  </details>
+</section>
 
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button data-act="undo" id="undoB">실행 취소</button></div>
 
@@ -590,7 +611,7 @@ function showTab(k){if(!TABS.includes(k))k='chat';tabNow=k;
  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===k));
  document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.pane!==k);
  if(S)$('#smp').hidden=!S.sample||k==='chat'||k==='settings';scrollEnd()}
-let tT;function toast(msg,undo){$('#toastT').textContent=msg;$('#undoB').hidden=!undo;$('#toast').classList.add('show');clearTimeout(tT);tT=setTimeout(()=>$('#toast').classList.remove('show'),4500)}
+let tT;function toast(msg,undo,act,label){$('#toastT').textContent=msg;const ub=$('#undoB');ub.hidden=!undo;ub.dataset.act=act||'undo';ub.textContent=label||'실행 취소';$('#toast').classList.add('show');clearTimeout(tT);tT=setTimeout(()=>$('#toast').classList.remove('show'),4500)}
 function del(k,id,quiet){const a=S[k];if(!a)return null;const i=a.findIndex(x=>x.id===id);if(i<0)return null;const item=a[i];last={k,i,item};a.splice(i,1);save();if(!quiet)toast('삭제했어요',true);return item}
 function blocked(t){const s=sensitive(t);if(s){toast(`${s}처럼 보이는 내용은 저장하지 않아요`);return true}return false}
 
@@ -666,7 +687,7 @@ function respond(q){const t=q.trim();const acts=[];let r='';
   if(item&&k){S[k].splice(Math.min(i,S[k].length),0,item);last=null;return{r:'방금 지운 것을 되돌렸어요.',acts}}return{r:'되돌릴 작업이 없어요.',acts}}
  if(/브리핑|하루\s*요약|오늘\s*요약/.test(t))return{r:briefing(),acts};
  if(/네이버/.test(t)&&/(가져|불러|당겨|동기화|연동|받아)/.test(t)){acts.push({t:'네이버 일정 가져오기 열기',open:1});
-  return{r:'단축어로 네이버 일정을 복사한 뒤, 일정 탭의 \'네이버 캘린더에서 가져오기\'에서 \'복사한 일정 가져오기\'를 누르면 돼요. 단축어 만드는 법도 거기에 있어요.',acts}}
+  return{r:'단축어로 네이버 일정을 복사한 뒤, 일정 탭의 \'네이버에서 가져오기\'에서 \'복사한 내용 가져오기\'를 누르면 돼요. 단축어 만드는 법도 거기에 있어요.',acts}}
  const isAdd=/(추가|등록|잡아|넣어|만들어|저장|기록|적어)/.test(t);
  const annWord=/(생일|생신|기념일|주년|기일|제사|추도|백일|100일|사귄|만난\s*날|디데이|d-?day)/i.test(t);
  if(annWord&&/(뭐|있|알려|언제|남았|목록|보여|\?|며칠)/.test(t)&&!/\d{1,2}\s*월\s*\d{1,2}\s*일|\d{1,2}\/\d{1,2}/.test(t)){
@@ -832,7 +853,7 @@ $('#fAnn').addEventListener('submit',e=>{e.preventDefault();const t=$('#anT').va
  if(type==='count'&&!y){toast('날짜 세기는 시작한 연도가 필요해요');$('#anY').focus();return}
  if(y&&(y<1900||y>2100)){toast('연도를 확인해 주세요');return}
  if(!lunar&&!okD(`${y||2024}-${pad(m)}-${pad(d)}`)){toast('없는 날짜예요');return}
- S.anniv.push({id:uid(),t:t.slice(0,100),type,m,d,lunar,year:y||0});$('#anT').value='';$('#anY').value='';$('#anL').checked=false;save();
+ S.anniv.push({id:uid(),t:t.slice(0,100),type,m,d,lunar,year:y||0});$('#anT').value='';$('#anY').value='';$('#anL').checked=false;$('#fAnn').hidden=true;$('#anOpenB').hidden=false;save();
  const a=S.anniv[S.anniv.length-1],nx=annNext(a);toast(nx?`${a.t} · ${ddLabel(nx.date)}`:'기념일을 추가했어요')});
 
 /* ---------- 네이버 캘린더 가져오기 (기기 안에서만 처리) ---------- */
@@ -894,6 +915,10 @@ function importEvents(list){const from=addDays(today(),-30),to=addDays(today(),3
   if(S.events.some(e=>e.date===x.date&&(e.time||'')===x.time&&norm(e.t)===norm(x.t))){dup++;continue}
   S.events.push({id:uid(),t:x.t,date:x.date,time:x.time,note:x.note,src:'naver',key:x.key});n++}
  S.sample=false;S.cfg.lastImport=Date.now();save();return{n,dup,lo,hi}}
+function openSheet(){$('#sheetBg').hidden=false;$('#impSheet').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('#impSheet .big').focus(),60)}
+function closeSheet(){$('#sheetBg').hidden=true;$('#impSheet').hidden=true;document.body.style.overflow=''}
+$('#sheetBg').addEventListener('click',closeSheet);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#impSheet').hidden)closeSheet()});
 let impSnap=null;
 function snapImport(){impSnap={events:S.events.slice(),anniv:S.anniv.slice(),at:Date.now()}}
 function impNote(msg){$('#impLast').innerHTML=esc(msg)+(impSnap?' <button class="act" data-act="impUndo" style="margin-left:4px">방금 가져오기 되돌리기</button>':'')}
@@ -912,7 +937,7 @@ function doImport(text){text=String(text||'');
  $('#impT').value='';
  const parts=[];if(r.n||r.dup)parts.push(`네이버 일정 ${r.n}개${r.dup?`(이미 있던 ${r.dup}개 제외)`:''}`);if(an)parts.push(`기념일 ${an}개`);
  const msg=parts.join(', ')+'를 가져왔어요.';
- const fy=d=>(d.slice(0,4)!==today().slice(0,4)?d.slice(0,4)+'년 ':'')+dLabel(d);toast(msg);impNote(r.n?`${msg} 일정 기간: ${fy(r.lo)} ~ ${fy(r.hi)}`:msg);
+ const fy=d=>(d.slice(0,4)!==today().slice(0,4)?d.slice(0,4)+'년 ':'')+dLabel(d);impNote(r.n?`${msg} 일정 기간: ${fy(r.lo)} ~ ${fy(r.hi)}`:msg);closeSheet();toast(msg,true,'impUndo','되돌리기');
  S.chat.push({r:'a',c:msg+(an?' 기념일은 기념일 탭에서,':'')+' 일정은 일정 탭에서 볼 수 있어요.',acts:[],at:Date.now()});save()}
 $('#impF').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>5e6){toast('파일이 너무 커요');return}doImport(await f.text())});
 
@@ -941,7 +966,12 @@ document.addEventListener('click',e=>{
  else if(act==='setPw')setPw();
  else if(act==='offPw')offPw();
  else if(act==='backup')backup();
- else if(act==='openImp'){location.hash='events';showTab('events');$('#impBox').open=true;setTimeout(()=>$('#impBox').scrollIntoView({block:'start'}),50)}
+ else if(act==='openImp')openSheet();
+ else if(act==='closeImp')closeSheet();
+ else if(act==='evOpen'){$('#fEvent').hidden=false;$('#evOpenB').hidden=true;$('#evT').focus()}
+ else if(act==='evClose'){$('#fEvent').hidden=true;$('#evOpenB').hidden=false}
+ else if(act==='anOpen'){$('#fAnn').hidden=false;$('#anOpenB').hidden=true;$('#anT').focus()}
+ else if(act==='anClose'){$('#fAnn').hidden=true;$('#anOpenB').hidden=false}
  else if(act==='impClip'){if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(doImport).catch(()=>{toast('붙여넣기가 허용되지 않았어요. 아래 칸에 길게 눌러 붙여넣어 주세요');$('#impT').focus()});else{toast('아래 칸에 길게 눌러 붙여넣어 주세요');$('#impT').focus()}}
  else if(act==='impFile')$('#impF').click();
  else if(act==='impUndo'){if(!impSnap){toast('되돌릴 가져오기가 없어요');return}S.events=impSnap.events;S.anniv=impSnap.anniv;impSnap=null;save();$('#impLast').textContent='방금 가져오기를 되돌렸어요.';toast('가져오기 전으로 되돌렸어요')}
@@ -986,7 +1016,7 @@ $('[data-act=restore]').addEventListener('click',e=>{if(pendingRestore&&Date.now
 $('#fTask').addEventListener('submit',e=>{e.preventDefault();const v=$('#tkT').value.trim();if(!v||blocked(v))return;
  S.tasks.unshift({id:uid(),t:v,done:false,due:okD($('#tkD').value),pri:$('#tkP').checked});e.target.reset();save();$('#tkT').focus()});
 $('#fEvent').addEventListener('submit',e=>{e.preventDefault();const v=$('#evT').value.trim(),d=okD($('#evD').value),nt=$('#evN').value.trim();if(!v||!d||blocked(v+' '+nt))return;
- S.events.push({id:uid(),t:v,date:d,time:okT($('#evH').value),note:nt});e.target.reset();$('#evD').value=today();save();toast(`${dLabel(d)} 일정을 추가했어요`)});
+ S.events.push({id:uid(),t:v,date:d,time:okT($('#evH').value),note:nt});e.target.reset();$('#evD').value=today();$('#fEvent').hidden=true;$('#evOpenB').hidden=false;save();toast(`${dLabel(d)} 일정을 추가했어요`)});
 $('#fNote').addEventListener('submit',e=>{e.preventDefault();const v=$('#ntB').value.trim();if(!v||blocked(v))return;S.notes.push({id:uid(),body:v,at:Date.now()});e.target.reset();save()});
 $('#nq').addEventListener('input',()=>{if(S)rNotes()});
 $('#fAsk').addEventListener('submit',e=>{e.preventDefault();const v=$('#q').value.trim();if(v){$('#q').value='';ask(v)}});
