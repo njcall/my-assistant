@@ -272,8 +272,8 @@ button.act{min-height:34px;font-weight:700;border:1.5px solid var(--acc);backgro
   </form>
   <details class="imp" id="impBox"><summary><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>네이버 캘린더에서 가져오기</summary>
     <div class="impb">
-      <p>아이폰 단축어로 네이버 일정을 복사한 뒤 첫 번째 버튼을 누르세요. .ics 파일이 있으면 파일로 가져올 수도 있어요. 다시 가져오면 바뀐 일정이 새로 고쳐져요.</p>
-      <div class="row"><button class="btn acc" data-act="impClip">복사한 일정 가져오기</button><button class="btn line" data-act="impFile">.ics 파일 고르기</button></div>
+      <p>아이폰 단축어로 네이버 일정이나 기념일을 복사한 뒤 첫 번째 버튼을 누르세요. 일정과 기념일은 앱이 알아서 나눠 담아요. 다시 가져오면 바뀐 일정이 새로 고쳐져요.</p>
+      <div class="row"><button class="btn acc" data-act="impClip">복사한 내용 가져오기</button><button class="btn line" data-act="impFile">.ics 파일 고르기</button></div>
       <input type="file" id="impF" accept=".ics,text/calendar,text/plain" hidden>
       <textarea id="impT" placeholder="버튼이 안 되면 여기에 길게 눌러 붙여넣기" aria-label="가져올 일정 붙여넣기"></textarea>
       <div class="row"><button class="btn line" data-act="impText">붙여넣은 내용 가져오기</button><button class="btn line" data-act="impAnnText">붙여넣은 내용을 기념일로</button></div>
@@ -294,7 +294,8 @@ button.act{min-height:34px;font-weight:700;border:1.5px solid var(--acc);backgro
         <ol class="steps">
           <li>단축어 앱에서 '네이버 일정 복사'를 길게 누르고 <b>복제</b>해요. 이름은 '네이버 기념일 복사'로 바꿔요.</li>
           <li>캘린더 조건을 네이버의 <b>기념일 캘린더</b>로 바꾸고, 30일을 <b>365일</b>로 바꿔요.</li>
-          <li>실행한 뒤 이 앱에서 <b>복사한 기념일 가져오기</b>를 누르면 기념일 탭에 들어가요.</li>
+          <li>텍스트 동작의 맨 앞에 <code>기념일 | </code>을 직접 입력해요. 다 쓰면 <code>기념일 | 시작일 | 종료일 | 제목 | 위치</code>가 돼요. 이 표시가 있어야 앱이 기념일로 알아봐요.</li>
+          <li>실행한 뒤 이 앱에서 <b>복사한 내용 가져오기</b>를 누르면 기념일 탭에 들어가요. 기존 일정은 그대로 남아요.</li>
         </ol>
         <p class="small" style="margin-top:6px">아이폰 캘린더 앱의 캘린더 목록에서 네이버 아래에 기념일 캘린더가 보이지 않으면, 네이버가 그 캘린더를 아이폰에 보내 주지 않는 거예요. 그럴 때는 기념일 탭에서 직접 만들어 네이버로 보내세요.</p>
       </details>
@@ -403,7 +404,7 @@ button.act{min-height:34px;font-weight:700;border:1.5px solid var(--acc);backgro
       <li>홈 화면의 아이콘으로 열면 일반 앱처럼 전체 화면으로 열리고, 인터넷이 없어도 동작해요.</li>
     </ol>
   </div>
-  <p class="small" style="text-align:center;margin-top:24px">개인비서 단독 앱 · 버전 1.2</p>
+  <p class="small" style="text-align:center;margin-top:24px">개인비서 단독 앱 · 버전 1.3</p>
 </section>
 </main>
 
@@ -810,14 +811,16 @@ function annIcs(list){const st=new Date().toISOString().replace(/[-:]/g,'').repl
  L.push('END:VCALENDAR');return{text:L.join('\r\n')+'\r\n',n}}
 function sendAnnIcs(list,name){const r=annIcs(list);if(!r.n){toast('보낼 기념일이 없어요');return}
  download(fileName(name)+'.ics',r.text,'text/calendar');toast(IOS?"'추가'를 누르고 캘린더를 네이버 캘린더로 고르세요":'파일을 네이버 캘린더에서 가져오기 하세요')}
-function importAnniv(text){let list=[];try{list=/BEGIN:VCALENDAR|BEGIN:VEVENT/i.test(text)?parseIcs(text).filter(e=>e.s&&e.t).map(e=>({t:e.t,s:e.s})):parseLines(text)}catch(e){}
+function importAnniv(text,quiet){text=String(text||'').replace(/^\s*기념일\s*[|｜]\s*/gm,'');let list=[];try{list=/BEGIN:VCALENDAR|BEGIN:VEVENT/i.test(text)?parseIcs(text).filter(e=>e.s&&e.t).map(e=>({t:e.t,s:e.s})):parseLines(text)}catch(e){}
  const from=today();const seen=new Set();const items=[];
  for(const e of list){const t=String(e.t).slice(0,200);const k=norm(t);if(seen.has(k))continue;let d=e.s.date;
   if(d<from){const m=+d.slice(5,7),dd=+d.slice(8,10);d=solarOn(+from.slice(0,4),m,dd);if(d<from)d=solarOn(+from.slice(0,4)+1,m,dd)}
   seen.add(k);if(S.anniv.some(a=>a.src!=='naver'&&norm(a.t)===k))continue;items.push({id:uid(),t,type:'anniv',src:'naver',date:d,m:+d.slice(5,7),d:+d.slice(8,10),lunar:false})}
- if(!items.length){toast('가져올 기념일을 찾지 못했어요');return}
+ if(!items.length){if(!quiet)toast('가져올 기념일을 찾지 못했어요');return 0}
+ if(!quiet)snapImport();
  S.anniv=S.anniv.filter(a=>a.src!=='naver').concat(items);S.sample=false;save();
- const msg=`네이버 기념일 ${items.length}개를 가져왔어요.`;toast(msg);$('#impLast').textContent=msg+' 기념일 탭에서 볼 수 있어요.';$('#impT').value=''}
+ if(!quiet){const msg=`네이버 기념일 ${items.length}개를 가져왔어요.`;toast(msg);impNote(msg+' 기념일 탭에서 볼 수 있어요.');$('#impT').value=''}
+ return items.length}
 function initAnnForm(){const M=$('#anM'),D=$('#anD');M.innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}월</option>`).join('');
  D.innerHTML=Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}일</option>`).join('');const n=new Date();M.value=n.getMonth()+1;D.value=n.getDate();
  $('#anK').addEventListener('change',()=>{const c=$('#anK').value==='count';$('#anL').closest('label').hidden=c;if(c)$('#anL').checked=false;$('#anHint').textContent=c?'시작한 날의 연도까지 넣어 주세요. 100일 단위와 매년 기념일을 알려드려요.':'연도를 넣으면 나이나 몇 주년인지 알려드려요.'});
@@ -889,16 +892,24 @@ function importEvents(list){const from=addDays(today(),-30),to=addDays(today(),3
   if(S.events.some(e=>e.date===x.date&&(e.time||'')===x.time&&norm(e.t)===norm(x.t))){dup++;continue}
   S.events.push({id:uid(),t:x.t,date:x.date,time:x.time,note:x.note,src:'naver',key:x.key});n++}
  S.sample=false;S.cfg.lastImport=Date.now();save();return{n,dup,lo,hi}}
+let impSnap=null;
+function snapImport(){impSnap={events:S.events.slice(),anniv:S.anniv.slice(),at:Date.now()}}
+function impNote(msg){$('#impLast').innerHTML=esc(msg)+(impSnap?' <button class="act" data-act="impUndo" style="margin-left:4px">방금 가져오기 되돌리기</button>':'')}
 function doImport(text){text=String(text||'');
  if(!text.trim()){toast('가져올 내용이 없어요. 단축어를 먼저 실행해 주세요');return}
  if(text.length>5e6){toast('내용이 너무 커요');return}
- let list;try{list=/BEGIN:VCALENDAR|BEGIN:VEVENT/i.test(text)?parseIcs(text):parseLines(text)}catch(e){list=[]}
+ snapImport();
+ let annText='',evText=text;
+ if(!/BEGIN:VCALENDAR|BEGIN:VEVENT/i.test(text)){const ls=text.split(/\r?\n/);const isA=l=>/^\s*기념일\s*[|｜]/.test(l);annText=ls.filter(isA).join('\n');evText=ls.filter(l=>!isA(l)).join('\n')}
+ const an=annText?importAnniv(annText,true):0;
+ let list=[];if(evText.trim()){try{list=/BEGIN:VCALENDAR|BEGIN:VEVENT/i.test(evText)?parseIcs(evText):parseLines(evText)}catch(e){list=[]}}
  const r=list.length?importEvents(list):{n:0};
- if(!r.n&&!r.dup){toast('일정을 찾지 못했어요. 형식을 확인해 주세요');$('#impLast').textContent='읽을 수 있는 일정이 없었어요. 한 줄에 "시작일 | 종료일 | 제목 | 위치" 형식이거나 .ics 내용이어야 해요.';return}
+ if(!r.n&&!r.dup&&!an){impSnap=null;toast('일정을 찾지 못했어요. 형식을 확인해 주세요');$('#impLast').textContent='읽을 수 있는 일정이 없었어요. 한 줄에 "시작일 | 종료일 | 제목 | 위치" 형식이거나 .ics 내용이어야 해요.';return}
  $('#impT').value='';
- const msg=`네이버 일정 ${r.n}개를 가져왔어요${r.dup?` (이미 있던 ${r.dup}개는 건너뜀)`:''}.`;
- const fy=d=>(d.slice(0,4)!==today().slice(0,4)?d.slice(0,4)+'년 ':'')+dLabel(d);toast(msg);$('#impLast').textContent=`${msg} 기간: ${fy(r.lo)} ~ ${fy(r.hi)}`;
- S.chat.push({r:'a',c:msg+' 일정 탭과 오늘 화면에서 볼 수 있어요.',acts:[],at:Date.now()});save()}
+ const parts=[];if(r.n||r.dup)parts.push(`네이버 일정 ${r.n}개${r.dup?`(이미 있던 ${r.dup}개 제외)`:''}`);if(an)parts.push(`기념일 ${an}개`);
+ const msg=parts.join(', ')+'를 가져왔어요.';
+ const fy=d=>(d.slice(0,4)!==today().slice(0,4)?d.slice(0,4)+'년 ':'')+dLabel(d);toast(msg);impNote(r.n?`${msg} 일정 기간: ${fy(r.lo)} ~ ${fy(r.hi)}`:msg);
+ S.chat.push({r:'a',c:msg+(an?' 기념일은 기념일 탭에서,':'')+' 일정은 일정 탭에서 볼 수 있어요.',acts:[],at:Date.now()});save()}
 $('#impF').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>5e6){toast('파일이 너무 커요');return}doImport(await f.text())});
 
 /* ---------- 이벤트 ---------- */
@@ -929,6 +940,7 @@ document.addEventListener('click',e=>{
  else if(act==='openImp'){location.hash='events';showTab('events');$('#impBox').open=true;setTimeout(()=>$('#impBox').scrollIntoView({block:'start'}),50)}
  else if(act==='impClip'){if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(doImport).catch(()=>{toast('붙여넣기가 허용되지 않았어요. 아래 칸에 길게 눌러 붙여넣어 주세요');$('#impT').focus()});else{toast('아래 칸에 길게 눌러 붙여넣어 주세요');$('#impT').focus()}}
  else if(act==='impFile')$('#impF').click();
+ else if(act==='impUndo'){if(!impSnap){toast('되돌릴 가져오기가 없어요');return}S.events=impSnap.events;S.anniv=impSnap.anniv;impSnap=null;save();$('#impLast').textContent='방금 가져오기를 되돌렸어요.';toast('가져오기 전으로 되돌렸어요')}
  else if(act==='impAnnText')importAnniv($('#impT').value);
  else if(act==='impAnnClip'){if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(importAnniv).catch(()=>{toast('붙여넣기가 허용되지 않았어요. 아래 칸에 붙여넣고 \'붙여넣은 내용을 기념일로\'를 누르세요');$('#impT').focus()});else{toast('칸에 붙여넣고 \'붙여넣은 내용을 기념일로\'를 누르세요');$('#impT').focus()}}
  else if(act==='annIcs'){const a=S.anniv.find(x=>x.id===id);if(a)sendAnnIcs([a],`기념일 ${a.t}`)}
