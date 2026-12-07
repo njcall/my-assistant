@@ -142,6 +142,16 @@ button.act{min-height:34px;font-weight:700;border:1.5px solid var(--acc);backgro
 .impb p{margin:0;font-size:14px;color:var(--mut)}
 .impb textarea{min-height:70px;font-size:14px}
 .nb{font-size:12px;font-weight:700;color:#03a94d;border:1.5px solid #03a94d;border-radius:999px;padding:1px 8px;margin:6px 8px 0;white-space:nowrap;height:fit-content}
+.an{display:grid;grid-template-columns:80px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-top:1.5px solid var(--line)}
+.an:first-child{border-top:0}
+.dd{text-align:center;line-height:1.05}
+.dd b{display:block;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.03em}
+.dd small{font-size:12px;color:var(--mut)}
+.an.soon .dd b{color:var(--acc)}
+.at{font-weight:700;overflow-wrap:anywhere}
+.as{font-size:13px;color:var(--mut)}
+.add select{min-width:0}
+.sel3{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px}
 .set h3{font-size:16px;margin:26px 0 8px}
 .set .card{background:var(--card);border-radius:16px;padding:14px 16px;display:grid;gap:10px}
 .set label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
@@ -191,6 +201,7 @@ button.act{min-height:34px;font-weight:700;border:1.5px solid var(--acc);backgro
     <button class="tab" role="tab" data-tab="today">오늘</button>
     <button class="tab" role="tab" data-tab="tasks">할 일<i id="cT"></i></button>
     <button class="tab" role="tab" data-tab="events">일정<i id="cE"></i></button>
+    <button class="tab" role="tab" data-tab="anniv">기념일<i id="cA"></i></button>
     <button class="tab" role="tab" data-tab="notes">메모<i id="cN"></i></button>
   </div>
 </nav>
@@ -227,6 +238,7 @@ button.act{min-height:34px;font-weight:700;border:1.5px solid var(--acc);backgro
   <div class="blk"><h2>오늘 일정</h2><ul class="list" id="tEv"></ul></div>
   <div class="blk"><h2>남은 할 일</h2><ul class="list" id="tTk"></ul></div>
   <div class="blk"><h2>다가오는 7일</h2><div id="tUp"></div></div>
+  <div class="blk"><h2>다가오는 기념일</h2><ul class="list" id="tAn"></ul></div>
 </section>
 
 <section class="pane wrap" data-pane="tasks" hidden>
@@ -264,7 +276,8 @@ button.act{min-height:34px;font-weight:700;border:1.5px solid var(--acc);backgro
       <div class="row"><button class="btn acc" data-act="impClip">복사한 일정 가져오기</button><button class="btn line" data-act="impFile">.ics 파일 고르기</button></div>
       <input type="file" id="impF" accept=".ics,text/calendar,text/plain" hidden>
       <textarea id="impT" placeholder="버튼이 안 되면 여기에 길게 눌러 붙여넣기" aria-label="가져올 일정 붙여넣기"></textarea>
-      <div class="row"><button class="btn line" data-act="impText">붙여넣은 내용 가져오기</button></div>
+      <div class="row"><button class="btn line" data-act="impText">붙여넣은 내용 가져오기</button><button class="btn line" data-act="impAnnText">붙여넣은 내용을 기념일로</button></div>
+      <div class="row"><button class="btn line" data-act="impAnnClip">복사한 기념일 가져오기</button></div>
       <p id="impLast"></p>
       <details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">아이폰 단축어 만들기 (처음 한 번)</summary>
         <ol class="steps">
@@ -277,12 +290,39 @@ button.act{min-height:34px;font-weight:700;border:1.5px solid var(--acc);backgro
           <li>이제 단축어를 실행하고 이 앱에서 '복사한 일정 가져오기'를 누르면 돼요. 단축어를 홈 화면에 추가하거나 Siri에게 "네이버 일정 복사"라고 말해도 돼요.</li>
         </ol>
         <p class="small" style="margin-top:6px">iOS 버전에 따라 동작 이름이 조금 다를 수 있어요. 날짜 형식은 바꾸지 않아도 앱이 알아서 읽어요.</p>
+        <p style="margin-top:10px;font-weight:700;color:var(--ink)">네이버 기념일도 가져오려면</p>
+        <ol class="steps">
+          <li>단축어 앱에서 '네이버 일정 복사'를 길게 누르고 <b>복제</b>해요. 이름은 '네이버 기념일 복사'로 바꿔요.</li>
+          <li>캘린더 조건을 네이버의 <b>기념일 캘린더</b>로 바꾸고, 30일을 <b>365일</b>로 바꿔요.</li>
+          <li>실행한 뒤 이 앱에서 <b>복사한 기념일 가져오기</b>를 누르면 기념일 탭에 들어가요.</li>
+        </ol>
+        <p class="small" style="margin-top:6px">아이폰 캘린더 앱의 캘린더 목록에서 네이버 아래에 기념일 캘린더가 보이지 않으면, 네이버가 그 캘린더를 아이폰에 보내 주지 않는 거예요. 그럴 때는 기념일 탭에서 직접 만들어 네이버로 보내세요.</p>
       </details>
     </div>
   </details>
   <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:4px"><h2 style="margin:0">다가오는 일정</h2><button class="nv" data-act="icsAll">전체를 네이버 캘린더로</button></div>
   <div id="evL"></div>
   <details style="margin-top:24px"><summary style="cursor:pointer;color:var(--mut);min-height:44px;display:flex;align-items:center">지난 일정</summary><div id="evP"></div></details>
+</section>
+
+<section class="pane wrap" data-pane="anniv" hidden>
+  <form class="add" id="fAnn">
+    <input id="anT" placeholder="예: 엄마 생신, 결혼기념일" required autocomplete="off" aria-label="기념일 이름">
+    <div class="row">
+      <select id="anK" aria-label="종류" style="flex:1 1 140px"><option value="birth">생일</option><option value="anniv">기념일</option><option value="memorial">기일</option><option value="count">날짜 세기 (100일 등)</option></select>
+      <label class="lbl"><input type="checkbox" id="anL">음력</label>
+    </div>
+    <div class="sel3">
+      <select id="anM" aria-label="월"></select>
+      <select id="anD" aria-label="일"></select>
+      <input id="anY" type="number" inputmode="numeric" min="1900" max="2100" placeholder="연도 (선택)" aria-label="연도">
+    </div>
+    <p class="small" id="anHint" style="margin:0">연도를 넣으면 나이나 몇 주년인지 알려드려요.</p>
+    <div class="row" style="justify-content:flex-end"><button class="btn">기념일 추가</button></div>
+  </form>
+  <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:4px"><h2 style="margin:0">다가오는 순서</h2><button class="nv" data-act="annIcsAll">전체를 네이버 캘린더로</button></div>
+  <ul class="list" id="anL2"></ul>
+  <p class="small" id="lunarWarn" hidden>이 기기에서는 음력 계산을 지원하지 않아 음력 기념일 날짜를 표시하지 못해요.</p>
 </section>
 
 <section class="pane wrap" data-pane="notes" hidden>
@@ -321,6 +361,7 @@ button.act{min-height:34px;font-weight:700;border:1.5px solid var(--acc);backgro
   <div class="card">
     <p style="margin:0;font-size:15px">일정 옆 <b class="ok">네이버로</b> 버튼을 누르면 캘린더 파일이 열려요. 아이폰에서 '추가'를 누르고 저장할 캘린더로 네이버 캘린더를 고르면 네이버에 바로 들어가요.</p>
     <div class="row"><button class="btn" data-act="openImp">네이버 일정 가져오기</button><button class="btn line" data-act="impClear">가져온 일정 모두 지우기</button></div>
+    <label class="f">기념일 알림<select id="cfAnnAlarm"><option value="0">알림 없음</option><option value="d0">당일 오전 9시</option><option value="d1">하루 전 오전 9시</option><option value="d7">일주일 전 오전 9시</option></select></label>
     <label class="f">일정 알림<select id="cfAlarm"><option value="0">알림 없음</option><option value="10">10분 전</option><option value="30">30분 전</option><option value="60">1시간 전</option><option value="1440">하루 전</option></select></label>
     <details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">아이폰 캘린더에 네이버 캘린더 연결하기 (처음 한 번)</summary>
       <ol class="steps">
@@ -362,7 +403,7 @@ button.act{min-height:34px;font-weight:700;border:1.5px solid var(--acc);backgro
       <li>홈 화면의 아이콘으로 열면 일반 앱처럼 전체 화면으로 열리고, 인터넷이 없어도 동작해요.</li>
     </ol>
   </div>
-  <p class="small" style="text-align:center;margin-top:24px">개인비서 단독 앱 · 버전 1.1</p>
+  <p class="small" style="text-align:center;margin-top:24px">개인비서 단독 앱 · 버전 1.2</p>
 </section>
 </main>
 
@@ -422,11 +463,12 @@ const LS='pa-standalone';
 function sample(){const t=today();return{savedAt:0,sample:true,
  tasks:[{id:uid(),t:'관리비 납부',done:false,due:t,pri:true},{id:uid(),t:'주간 보고서 초안 작성',done:false,due:addDays(t,1),pri:false},{id:uid(),t:'세탁물 찾기',done:false,due:'',pri:false}],
  events:[{id:uid(),t:'팀 회의',date:t,time:'10:00',note:'3층 회의실'},{id:uid(),t:'친구와 저녁 약속',date:addDays(t,2),time:'19:00',note:'강남역 11번 출구'}],
- notes:[{id:uid(),body:'장보기: 우유, 달걀, 사과, 세제',at:Date.now()}]}}
+ notes:[{id:uid(),body:'장보기: 우유, 달걀, 사과, 세제',at:Date.now()}],
+ anniv:[{id:uid(),t:'엄마 생신',type:'birth',m:3,d:5,lunar:true,year:1962},{id:uid(),t:'결혼기념일',type:'anniv',m:5,d:20,lunar:false,year:2018}]}}
 let REC=null;try{REC=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
 let S=null,started=false,storeRec=null;
-function normalize(o){o=o&&Array.isArray(o.tasks)?o:sample();o.events=o.events||[];o.notes=o.notes||[];o.chat=o.chat||[];
- o.cfg=Object.assign({name:'',voice:false,keep:'7',auto:'5',alarm:'30',lastBackup:0},o.cfg||{});return o}
+function normalize(o){o=o&&Array.isArray(o.tasks)?o:sample();o.events=o.events||[];o.notes=o.notes||[];o.chat=o.chat||[];o.anniv=o.anniv||[];
+ o.cfg=Object.assign({name:'',voice:false,keep:'7',auto:'5',alarm:'30',annAlarm:'d1',lastBackup:0},o.cfg||{});return o}
 function pruneChat(){const k=S.cfg.keep;if(k==='none')return;const lim=Date.now()-(+k)*864e5;S.chat=S.chat.filter(m=>(m.at||0)>lim).slice(-60)}
 function forStore(){const o=Object.assign({},S);if(S.cfg.keep==='none')o.chat=[];return o}
 const setStatus=t=>{const e=$('#stt');if(e)e.textContent=t};
@@ -506,6 +548,10 @@ function render(){if(!S)return;
  $('#sum').innerHTML=`<span><b>${open.length}</b>남은 할 일</span><span><b>${todayEv.length}</b>오늘 일정</span>${late?`<span><b>${late}</b>마감 지남</span>`:''}`;
  const n=nowHM(),nx=S.events.filter(e=>e.date>t||(e.date===t&&(!e.time||e.time>=n))).sort(byDT)[0];
  $('#nx').textContent=nx?`다음 일정 · ${dLabel(nx.date)} ${nx.time?ampm(nx.time).join(' '):'종일'} ${nx.t}`:'';
+ const as=annSorted();$('#cA').textContent=as.filter(x=>x.nx&&daysBetween(t,x.nx.date)<=30).length||'';
+ $('#anL2').innerHTML=as.length?as.map(annRow).join(''):'<li class="empty">기념일이 없어요. 위에서 추가하거나 비서에게 "엄마 생신 음력 3월 5일"처럼 말해 보세요.</li>';
+ const tan=as.filter(x=>x.nx&&daysBetween(t,x.nx.date)<=30).slice(0,4);$('#tAn').innerHTML=tan.length?tan.map(annRow).join(''):'<li class="empty">30일 안에 다가오는 기념일이 없어요.</li>';
+ $('#lunarWarn').hidden=!!LF||!S.anniv.some(a=>a.lunar);
  $('#cT').textContent=open.length||'';$('#cE').textContent=S.events.filter(e=>e.date>=t).length||'';$('#cN').textContent=S.notes.length||'';
  $('#smp').hidden=!S.sample||tabNow==='chat'||tabNow==='settings';
  $('#lockBtn').hidden=!KEY;
@@ -538,7 +584,7 @@ function scrollEnd(){if(tabNow==='chat')requestAnimationFrame(()=>$('#end').scro
 
 /* ---------- 탭 ---------- */
 let tabNow='chat';
-const TABS=['chat','today','tasks','events','notes','settings'];
+const TABS=['chat','today','tasks','events','anniv','notes','settings'];
 function showTab(k){if(!TABS.includes(k))k='chat';tabNow=k;
  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===k));
  document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.pane!==k);
@@ -601,10 +647,12 @@ function briefing(){const t=today(),open=S.tasks.filter(x=>!x.done),late=open.fi
  r+=open.length?`남은 할 일은 ${open.length}개${due.length?`, 그중 오늘 마감은 ${due.map(x=>x.t).join(', ')}`:''}예요.\n`:'남은 할 일이 없어요.\n';
  if(late.length)r+=`마감이 지난 일이 ${late.length}개 있어요: ${late.map(x=>x.t).join(', ')}.\n`;
  const tm=S.events.filter(e=>e.date===addDays(t,1)).length;if(tm)r+=`내일은 일정이 ${tm}개 있어요.\n`;
+ const an=annSorted().filter(x=>x.nx&&daysBetween(t,x.nx.date)<=7);if(an.length)r+=`다가오는 기념일: ${an.map(x=>`${x.a.t} ${ddLabel(x.nx.date)}`).join(', ')}.\n`;
  r+=open.length||ev.length?'오늘도 하나씩 해내 봐요!':'여유로운 하루 보내세요!';return r}
 const HELP=`이렇게 말해 보세요.
 · 일정: "내일 오후 3시 치과", "다음 주 금요일 저녁 7시 가족 식사 강남역"
 · 할 일: "금요일까지 보고서 제출 할 일", "중요 관리비 납부"
+· 기념일: "엄마 생신 음력 3월 5일", "결혼기념일 2018년 5월 20일", "기념일 뭐 있어?"
 · 메모: "메모 우유, 달걀 사기"
 · 완료: "보고서 완료", "관리비 다 했어"
 · 삭제: "치과 일정 삭제", "세탁물 지워줘"
@@ -619,6 +667,23 @@ function respond(q){const t=q.trim();const acts=[];let r='';
  if(/네이버/.test(t)&&/(가져|불러|당겨|동기화|연동|받아)/.test(t)){acts.push({t:'네이버 일정 가져오기 열기',open:1});
   return{r:'단축어로 네이버 일정을 복사한 뒤, 일정 탭의 \'네이버 캘린더에서 가져오기\'에서 \'복사한 일정 가져오기\'를 누르면 돼요. 단축어 만드는 법도 거기에 있어요.',acts}}
  const isAdd=/(추가|등록|잡아|넣어|만들어|저장|기록|적어)/.test(t);
+ const annWord=/(생일|생신|기념일|주년|기일|제사|추도|백일|100일|사귄|만난\s*날|디데이|d-?day)/i.test(t);
+ if(annWord&&/(뭐|있|알려|언제|남았|목록|보여|\?|며칠)/.test(t)&&!/\d{1,2}\s*월\s*\d{1,2}\s*일|\d{1,2}\/\d{1,2}/.test(t)){
+  const as=annSorted().filter(x=>x.nx);const key=cleanTitle(t.replace(/(언제야|언제지|언제|며칠|몇\s*일|남았어|남았니|남았지|남았나|남았|남은|알려\s*줘|뭐|있어|목록|보여\s*줘|기념일|디데이|d-?day|\?)/gi,' ')).replace(/(은|는|이|가)$/,'');
+  const one=key&&as.find(x=>norm(x.a.t).includes(norm(key)));
+  if(one)return{r:`${one.a.t}${hasB(one.a.t)?'은':'는'} ${dSay(one.nx.date)}, ${ddLabel(one.nx.date)}이에요.${one.nx.label?` (${one.nx.label})`:''}`,acts};
+  if(!as.length)return{r:'저장된 기념일이 없어요. "엄마 생신 음력 3월 5일"처럼 말하면 추가해 드려요.',acts};
+  return{r:`다가오는 기념일이에요.\n`+as.slice(0,8).map(x=>`· ${ddLabel(x.nx.date)} ${x.a.t} (${dLabel(x.nx.date)}${x.nx.label?', '+x.nx.label:''})`).join('\n'),acts}}
+ {const dm=t.match(/(?:(\d{4})\s*년\s*)?(\d{1,2})\s*월\s*(\d{1,2})\s*일|(?:(\d{4})[.\-\/])?(\d{1,2})\/(\d{1,2})/);
+  if(annWord&&dm&&!/(\d{1,2})\s*시|\d{1,2}:\d{2}|내일|오늘|모레|요일/.test(t)){
+   const y=+(dm[1]||dm[4]||0),m=+(dm[2]||dm[5]),d=+(dm[3]||dm[6]);const lunar=/음력/.test(t);
+   const type=/생일|생신/.test(t)?'birth':/기일|제사|추도/.test(t)?'memorial':(/(사귄|만난|연애|백일|100일|디데이|d-?day)/i.test(t)&&y)?'count':'anniv';
+   if(m<1||m>12||d<1||d>(lunar?30:31))return{r:'날짜를 다시 확인해 주세요.',acts};
+   let title=cleanTitle(t.replace(dm[0],' ').replace(/(음력|양력)\s*/g,' '));
+   if(!title)title=AK[type];
+   const a={id:uid(),t:title.slice(0,100),type,m,d,lunar:lunar&&type!=='count'&&!!LF,year:y||0};S.anniv.push(a);const nx=annNext(a);
+   acts.push({t:`기념일 추가 · ${a.t}`});
+   return{r:`기념일에 '${a.t}'${eul(a.t)} 넣었어요. ${a.lunar?`음력 ${m}월 ${d}일이고, `:''}${nx?`다음은 ${dSay(nx.date)}, ${ddLabel(nx.date)}이에요${nx.label?` (${nx.label})`:''}.`:''}${lunar&&!LF?' 이 기기는 음력 계산을 지원하지 않아 양력으로 저장했어요.':''}\n기념일 탭에서 네이버 캘린더로 보낼 수 있어요.`,acts}}}
  // 일정 확인
  if(!isAdd&&/(일정|약속|스케줄|뭐\s*있|계획)/.test(t)&&/(뭐|있|알려|보여|확인|어때|\?|일정$|스케줄$)/.test(t)){
   const w=parseWhen(t);
@@ -691,6 +756,79 @@ if(SR){$('#mic').hidden=false;
    rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){$('#hint').textContent='마이크 사용이 허용되지 않았어요. 키보드의 받아쓰기 버튼을 써 보세요.';$('#mic').hidden=true}};
    rec.onend=()=>{listening=false;$('#mic').classList.remove('on');if($('#hint').textContent.startsWith('듣고'))$('#hint').textContent='';const v=heard.trim();if(v){$('#q').value='';ask(v)}};
    rec.start()}catch(e){$('#hint').textContent='음성 인식을 시작하지 못했어요. 키보드의 받아쓰기 버튼을 써 보세요.'}})}
+
+/* ---------- 기념일 ---------- */
+const AK={birth:'생일',anniv:'기념일',memorial:'기일',count:'날짜 세기'};
+let LCAL='';try{for(const c of['dangi','chinese']){const f=new Intl.DateTimeFormat('en-u-ca-'+c,{month:'numeric',day:'numeric'});if(f.resolvedOptions().calendar===c){LCAL=c;break}}}catch(e){}
+const LF=LCAL?new Intl.DateTimeFormat('en-u-ca-'+LCAL,{month:'numeric',day:'numeric'}):null;
+const lunarTab={};
+function lunarYear(Y){if(lunarTab[Y])return lunarTab[Y];const t={};const d=new Date(Y,0,1);
+ while(d.getFullYear()===Y){const p=LF.formatToParts(d);const mv=(p.find(x=>x.type==='month')||{}).value||'';const dv=+((p.find(x=>x.type==='day')||{}).value||0);
+  if(!/\D/.test(mv)){const k=(+mv)+'-'+dv;(t[k]=t[k]||[]).push(ymd(d))}d.setDate(d.getDate()+1)}
+ return lunarTab[Y]=t}
+function lunarDates(Y,m,d){if(!LF)return[];const t=lunarYear(Y);const out=(t[m+'-'+d]||[]).slice();
+ if(d===30){for(const x of(t[m+'-29']||[])){if(!out.some(o=>Math.abs(daysBetween(o,x))<20))out.push(addDays(x,0))}}return out.sort()}
+function lunarNext(m,d,from,count){const res=[];const Y=+from.slice(0,4);for(let y=Y;y<=Y+12&&res.length<count;y++)for(const x of lunarDates(y,m,d))if(x>=from&&!res.includes(x)&&res.length<count)res.push(x);return res}
+function solarOn(Y,m,d){if(m===2&&d===29&&!(Y%4===0&&(Y%100!==0||Y%400===0)))return`${Y}-02-28`;return okD(`${Y}-${pad(m)}-${pad(d)}`)}
+
+function daysBetween(a,b){return Math.round((parse(b)-parse(a))/864e5)}
+function annNext(a,from){from=from||today();
+ if(a.src==='naver')return a.date>=from?{date:a.date,label:''}:null;
+ if(a.type==='count'&&a.year){const start=solarOn(a.year,a.m,a.d);if(!start)return null;
+  const n=daysBetween(start,from)+1;let k=Math.max(1,Math.ceil(n/100));let ms=addDays(start,k*100-1);if(ms<from)ms=addDays(start,(k+1)*100-1);
+  let yr=Math.max(1,(+from.slice(0,4))-a.year);let yd=solarOn(a.year+yr,a.m,a.d);if(yd<from){yr++;yd=solarOn(a.year+yr,a.m,a.d)}
+  return yd<ms?{date:yd,label:`${yr}주년`}:{date:ms,label:`${daysBetween(start,ms)+1}일`}}
+ const Y=+from.slice(0,4);let dt,y;
+ if(a.lunar){dt=lunarNext(a.m,a.d,from,1)[0];if(!dt)return null;y=+dt.slice(0,4);if(a.m>=11&&+dt.slice(5,7)<=2)y--}
+ else{y=Y;dt=solarOn(Y,a.m,a.d);if(!dt||dt<from){y=Y+1;dt=solarOn(y,a.m,a.d)}if(!dt)return null}
+ let label='';if(a.year){const n=y-a.year;if(n>0)label=a.type==='birth'?`만 ${n}세`:a.type==='memorial'?`${n}주기`:`${n}주년`}
+ return{date:dt,label}}
+function annSub(a,nx){const parts=[];
+ if(a.src==='naver')parts.push('네이버 기념일');else parts.push(AK[a.type]||'기념일');
+ if(a.src!=='naver')parts.push(`${a.lunar?'음력 ':''}${a.m}월 ${a.d}일`);
+ if(nx){if(a.lunar||a.src==='naver'||a.type==='count')parts.push(`${dLabel(nx.date)}`);if(nx.label)parts.push(nx.label)}
+ if(a.type==='count'&&a.year){const n=daysBetween(solarOn(a.year,a.m,a.d),today())+1;if(n>0)parts.push(`오늘 D+${n}`)}
+ return parts.join(' · ')}
+function annSorted(){return S.anniv.map(a=>({a,nx:annNext(a)})).filter(x=>x.nx||x.a.src!=='naver').sort((x,y)=>(x.nx?x.nx.date:'9')<(y.nx?y.nx.date:'9')?-1:1)}
+function ddLabel(date){const n=daysBetween(today(),date);return n===0?'오늘':`D-${n}`}
+function annRow({a,nx}){const soon=nx&&daysBetween(today(),nx.date)<=7;
+ return`<li class="an${soon?' soon':''}"><div class="dd"><b>${nx?esc(ddLabel(nx.date)):'—'}</b><small>${nx?esc(dLabel(nx.date)):'계산 불가'}</small></div>
+ <div><div class="at">${esc(a.t)}</div><div class="as">${esc(annSub(a,nx))}</div></div>
+ <div class="eb">${a.src==='naver'?'<span class="nb">네이버</span>':`<button class="nv" data-act="annIcs" data-id="${esc(a.id)}" aria-label="네이버 캘린더로 보내기">네이버로</button>`}<button class="ghost" data-act="del" data-k="anniv" data-id="${esc(a.id)}" aria-label="삭제">✕</button></div></li>`}
+function annIcs(list){const st=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');const al=S.cfg.annAlarm;
+ const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Personal Assistant//KO','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+ const ev=(uidv,date,title,rr)=>{L.push('BEGIN:VEVENT','UID:'+uidv+'@personal-assistant','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+date.replace(/-/g,''),'DTEND;VALUE=DATE:'+addDays(date,1).replace(/-/g,''));
+  if(rr)L.push(rr);L.push(fold('SUMMARY:'+icsEsc(title)),'TRANSP:TRANSPARENT');
+  const tr={d0:'PT9H',d1:'-PT15H',d7:'-P6DT15H'}[al];if(tr)L.push('BEGIN:VALARM','ACTION:DISPLAY',fold('DESCRIPTION:'+icsEsc(title)),'TRIGGER;RELATED=START:'+tr,'END:VALARM');L.push('END:VEVENT')};
+ const Y=+today().slice(0,4);let n=0;
+ for(const a of list){if(a.src==='naver')continue;
+  if(a.type==='count'&&a.year){const start=solarOn(a.year,a.m,a.d);if(!start)continue;let k=0;
+   for(let i=1;i<=100&&k<12;i++){const d=addDays(start,i*100-1);if(d>=today()){ev(`${a.id}-d${i*100}`,d,`${a.t} ${i*100}일`);k++;n++}}
+   for(let y=Math.max(1,Y-a.year);y<=Y-a.year+10;y++){const d=solarOn(a.year+y,a.m,a.d);if(d&&d>=today()){ev(`${a.id}-y${y}`,d,`${a.t} ${y}주년`);n++}}continue}
+  if(a.lunar){for(const d of lunarNext(a.m,a.d,today(),10)){ev(`${a.id}-${d.replace(/-/g,'')}`,d,`${a.t} (음력 ${a.m}.${a.d})`);n++}continue}
+  const nx=annNext(a);if(!nx)continue;ev(a.id,nx.date,a.t,a.m===2&&a.d===29?'':'RRULE:FREQ=YEARLY');n++}
+ L.push('END:VCALENDAR');return{text:L.join('\r\n')+'\r\n',n}}
+function sendAnnIcs(list,name){const r=annIcs(list);if(!r.n){toast('보낼 기념일이 없어요');return}
+ download(fileName(name)+'.ics',r.text,'text/calendar');toast(IOS?"'추가'를 누르고 캘린더를 네이버 캘린더로 고르세요":'파일을 네이버 캘린더에서 가져오기 하세요')}
+function importAnniv(text){let list=[];try{list=/BEGIN:VCALENDAR|BEGIN:VEVENT/i.test(text)?parseIcs(text).filter(e=>e.s&&e.t).map(e=>({t:e.t,s:e.s})):parseLines(text)}catch(e){}
+ const from=today();const seen=new Set();const items=[];
+ for(const e of list){const t=String(e.t).slice(0,200);const k=norm(t);if(seen.has(k))continue;let d=e.s.date;
+  if(d<from){const m=+d.slice(5,7),dd=+d.slice(8,10);d=solarOn(+from.slice(0,4),m,dd);if(d<from)d=solarOn(+from.slice(0,4)+1,m,dd)}
+  seen.add(k);if(S.anniv.some(a=>a.src!=='naver'&&norm(a.t)===k))continue;items.push({id:uid(),t,type:'anniv',src:'naver',date:d,m:+d.slice(5,7),d:+d.slice(8,10),lunar:false})}
+ if(!items.length){toast('가져올 기념일을 찾지 못했어요');return}
+ S.anniv=S.anniv.filter(a=>a.src!=='naver').concat(items);S.sample=false;save();
+ const msg=`네이버 기념일 ${items.length}개를 가져왔어요.`;toast(msg);$('#impLast').textContent=msg+' 기념일 탭에서 볼 수 있어요.';$('#impT').value=''}
+function initAnnForm(){const M=$('#anM'),D=$('#anD');M.innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}월</option>`).join('');
+ D.innerHTML=Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}일</option>`).join('');const n=new Date();M.value=n.getMonth()+1;D.value=n.getDate();
+ $('#anK').addEventListener('change',()=>{const c=$('#anK').value==='count';$('#anL').closest('label').hidden=c;if(c)$('#anL').checked=false;$('#anHint').textContent=c?'시작한 날의 연도까지 넣어 주세요. 100일 단위와 매년 기념일을 알려드려요.':'연도를 넣으면 나이나 몇 주년인지 알려드려요.'});
+ if(!LF){$('#anL').disabled=true;$('#anL').closest('label').title='이 기기는 음력 계산을 지원하지 않아요'}}
+$('#fAnn').addEventListener('submit',e=>{e.preventDefault();const t=$('#anT').value.trim();if(!t||blocked(t))return;
+ const type=$('#anK').value,m=+$('#anM').value,d=+$('#anD').value,y=+$('#anY').value||0,lunar=$('#anL').checked&&type!=='count';
+ if(type==='count'&&!y){toast('날짜 세기는 시작한 연도가 필요해요');$('#anY').focus();return}
+ if(y&&(y<1900||y>2100)){toast('연도를 확인해 주세요');return}
+ if(!lunar&&!okD(`${y||2024}-${pad(m)}-${pad(d)}`)){toast('없는 날짜예요');return}
+ S.anniv.push({id:uid(),t:t.slice(0,100),type,m,d,lunar,year:y||0});$('#anT').value='';$('#anY').value='';$('#anL').checked=false;save();
+ const a=S.anniv[S.anniv.length-1],nx=annNext(a);toast(nx?`${a.t} · ${ddLabel(nx.date)}`:'기념일을 추가했어요')});
 
 /* ---------- 네이버 캘린더 가져오기 (기기 안에서만 처리) ---------- */
 const WDN=['SU','MO','TU','WE','TH','FR','SA'];
@@ -778,7 +916,7 @@ document.addEventListener('click',e=>{
  else if(act==='editNote'){editId=id;draft=(S.notes.find(n=>n.id===id)||{}).body||'';rNotes();const ta=$('#edT');if(ta){ta.focus();ta.oninput=()=>{draft=ta.value}}}
  else if(act==='cancelNote'){editId=null;rNotes()}
  else if(act==='saveNote'){const x=S.notes.find(n=>n.id===id);const v=($('#edT')||{}).value;if(v&&blocked(v))return;editId=null;if(x&&v&&v.trim()){x.body=v.trim();x.at=Date.now()}save()}
- else if(act==='clearSample'){S.tasks=[];S.events=[];S.notes=[];S.sample=false;save();toast('예시를 지웠어요')}
+ else if(act==='clearSample'){S.tasks=[];S.events=[];S.notes=[];S.anniv=[];S.sample=false;save();toast('예시를 지웠어요')}
  else if(act==='clearChat'){S.chat=[];save();toast('대화를 지웠어요')}
  else if(act==='wipe'){if(Date.now()-wipeArm>4000){wipeArm=Date.now();b.textContent='한 번 더 누르면 전부 지워져요';setTimeout(()=>{b.textContent='모든 데이터 지우기'},4000);return}
   S=normalize({savedAt:0,tasks:[],events:[],notes:[],chat:[],cfg:S.cfg});b.textContent='모든 데이터 지우기';save();toast('모든 데이터를 지웠어요')}
@@ -791,6 +929,10 @@ document.addEventListener('click',e=>{
  else if(act==='openImp'){location.hash='events';showTab('events');$('#impBox').open=true;setTimeout(()=>$('#impBox').scrollIntoView({block:'start'}),50)}
  else if(act==='impClip'){if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(doImport).catch(()=>{toast('붙여넣기가 허용되지 않았어요. 아래 칸에 길게 눌러 붙여넣어 주세요');$('#impT').focus()});else{toast('아래 칸에 길게 눌러 붙여넣어 주세요');$('#impT').focus()}}
  else if(act==='impFile')$('#impF').click();
+ else if(act==='impAnnText')importAnniv($('#impT').value);
+ else if(act==='impAnnClip'){if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(importAnniv).catch(()=>{toast('붙여넣기가 허용되지 않았어요. 아래 칸에 붙여넣고 \'붙여넣은 내용을 기념일로\'를 누르세요');$('#impT').focus()});else{toast('칸에 붙여넣고 \'붙여넣은 내용을 기념일로\'를 누르세요');$('#impT').focus()}}
+ else if(act==='annIcs'){const a=S.anniv.find(x=>x.id===id);if(a)sendAnnIcs([a],`기념일 ${a.t}`)}
+ else if(act==='annIcsAll')sendAnnIcs(S.anniv,`기념일 전체 ${today()}`);
  else if(act==='impText')doImport($('#impT').value);
  else if(act==='impClear'){const n=S.events.filter(x=>x.src==='naver').length;if(!n){toast('가져온 네이버 일정이 없어요');return}
   if(Date.now()-wipeArm>4000){wipeArm=Date.now();b.textContent=`한 번 더 누르면 ${n}개를 지워요`;setTimeout(()=>{b.textContent='가져온 일정 모두 지우기'},4000);return}
@@ -837,10 +979,11 @@ $('#cfVoice').addEventListener('change',e=>{S.cfg.voice=e.target.checked;save();
 $('#cfKeep').addEventListener('change',e=>{S.cfg.keep=e.target.value;save();toast(e.target.value==='none'?'대화는 저장하지 않아요':`대화를 ${e.target.value}일 동안 보관해요`)});
 $('#cfAuto').addEventListener('change',e=>{S.cfg.auto=e.target.value;save();armAuto()});
 $('#cfAlarm').addEventListener('change',e=>{S.cfg.alarm=e.target.value;save()});
+$('#cfAnnAlarm').addEventListener('change',e=>{S.cfg.annAlarm=e.target.value;save()});
 
 function rSet(){
  if(document.activeElement!==$('#cfName'))$('#cfName').value=S.cfg.name;
- $('#cfVoice').checked=!!S.cfg.voice;$('#voiceWrap').hidden=!SYN;$('#cfKeep').value=S.cfg.keep;$('#cfAuto').value=S.cfg.auto;$('#cfAlarm').value=S.cfg.alarm;
+ $('#cfVoice').checked=!!S.cfg.voice;$('#voiceWrap').hidden=!SYN;$('#cfKeep').value=S.cfg.keep;$('#cfAuto').value=S.cfg.auto;$('#cfAlarm').value=S.cfg.alarm;$('#cfAnnAlarm').value=S.cfg.annAlarm;
  $('#lkOff').hidden=!!KEY;$('#lkOn').hidden=!KEY;$('#autoWrap').hidden=!KEY;
  $('#lkState').innerHTML=KEY?'<b class="ok">잠금 켜짐</b><span class="small">데이터가 AES-256으로 암호화되어 저장돼요. 암호를 잊으면 되찾을 수 없으니 꼭 기억해 두세요.</span>'
   :HAS_CRYPTO?'<b>잠금 꺼짐</b><span class="small">암호를 정하면 앱을 열 때마다 암호를 묻고, 저장된 데이터 전체를 암호화해요.</span>':'<b>이 화면에서는 암호화를 쓸 수 없어요</b><span class="small">https 주소로 열면 쓸 수 있어요.</span>';
@@ -851,7 +994,7 @@ function rSet(){
 
 /* ---------- 시작 ---------- */
 function start(){
- started=true;$('#evD').value=today();
+ started=true;$('#evD').value=today();initAnnForm();
  showTab(location.hash.slice(1));render();rSpk();
  if(!REC||!REC.enc)persistP=persist();else storeRec=REC;
  armAuto();
