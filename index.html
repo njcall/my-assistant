@@ -135,6 +135,13 @@ button.act{min-height:34px;font-weight:700;border:1.5px solid var(--acc);backgro
 .note textarea{min-height:110px;margin-bottom:8px}
 .smp{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--accS);border-radius:12px;padding:6px 14px;font-size:14px;margin:16px auto 0}
 
+.imp{border:1.5px solid var(--acc);border-radius:16px;margin-bottom:20px;background:var(--bg)}
+.imp>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;padding:0 14px;font-weight:700;color:var(--acc);list-style:none}
+.imp>summary::-webkit-details-marker{display:none}
+.impb{padding:0 14px 14px;display:grid;gap:10px}
+.impb p{margin:0;font-size:14px;color:var(--mut)}
+.impb textarea{min-height:70px;font-size:14px}
+.nb{font-size:12px;font-weight:700;color:#03a94d;border:1.5px solid #03a94d;border-radius:999px;padding:1px 8px;margin:6px 8px 0;white-space:nowrap;height:fit-content}
 .set h3{font-size:16px;margin:26px 0 8px}
 .set .card{background:var(--card);border-radius:16px;padding:14px 16px;display:grid;gap:10px}
 .set label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
@@ -251,6 +258,28 @@ button.act{min-height:34px;font-weight:700;border:1.5px solid var(--acc);backgro
       <button class="btn">추가</button>
     </div>
   </form>
+  <details class="imp" id="impBox"><summary><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>네이버 캘린더에서 가져오기</summary>
+    <div class="impb">
+      <p>아이폰 단축어로 네이버 일정을 복사한 뒤 첫 번째 버튼을 누르세요. .ics 파일이 있으면 파일로 가져올 수도 있어요. 다시 가져오면 바뀐 일정이 새로 고쳐져요.</p>
+      <div class="row"><button class="btn acc" data-act="impClip">복사한 일정 가져오기</button><button class="btn line" data-act="impFile">.ics 파일 고르기</button></div>
+      <input type="file" id="impF" accept=".ics,text/calendar,text/plain" hidden>
+      <textarea id="impT" placeholder="버튼이 안 되면 여기에 길게 눌러 붙여넣기" aria-label="가져올 일정 붙여넣기"></textarea>
+      <div class="row"><button class="btn line" data-act="impText">붙여넣은 내용 가져오기</button></div>
+      <p id="impLast"></p>
+      <details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">아이폰 단축어 만들기 (처음 한 번)</summary>
+        <ol class="steps">
+          <li>먼저 설정 화면의 안내대로 아이폰 캘린더에 네이버 캘린더(CalDAV)를 연결해 두세요.</li>
+          <li><b>단축어</b> 앱 → <b>+</b> → 이름을 '네이버 일정 복사'로 정해요.</li>
+          <li><b>캘린더 이벤트 찾기</b> 동작을 추가하고 필터를 넣어요: 캘린더가 <b>네이버 캘린더</b>, 시작일이 <b>다음 30일</b> 이내. 정렬은 시작일, 오래된 항목 먼저.</li>
+          <li><b>각 항목을 반복</b> 동작을 추가해요.</li>
+          <li>반복 안에 <b>텍스트</b> 동작을 넣고, 반복 항목의 속성을 골라 이렇게 적어요:<br><code>시작일 | 종료일 | 제목 | 위치</code></li>
+          <li>반복이 끝난 다음에 <b>텍스트 결합</b>(구분자: 새로운 줄)과 <b>클립보드에 복사</b>를 차례로 추가해요.</li>
+          <li>이제 단축어를 실행하고 이 앱에서 '복사한 일정 가져오기'를 누르면 돼요. 단축어를 홈 화면에 추가하거나 Siri에게 "네이버 일정 복사"라고 말해도 돼요.</li>
+        </ol>
+        <p class="small" style="margin-top:6px">iOS 버전에 따라 동작 이름이 조금 다를 수 있어요. 날짜 형식은 바꾸지 않아도 앱이 알아서 읽어요.</p>
+      </details>
+    </div>
+  </details>
   <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:4px"><h2 style="margin:0">다가오는 일정</h2><button class="nv" data-act="icsAll">전체를 네이버 캘린더로</button></div>
   <div id="evL"></div>
   <details style="margin-top:24px"><summary style="cursor:pointer;color:var(--mut);min-height:44px;display:flex;align-items:center">지난 일정</summary><div id="evP"></div></details>
@@ -291,6 +320,7 @@ button.act{min-height:34px;font-weight:700;border:1.5px solid var(--acc);backgro
   <h3>네이버 캘린더</h3>
   <div class="card">
     <p style="margin:0;font-size:15px">일정 옆 <b class="ok">네이버로</b> 버튼을 누르면 캘린더 파일이 열려요. 아이폰에서 '추가'를 누르고 저장할 캘린더로 네이버 캘린더를 고르면 네이버에 바로 들어가요.</p>
+    <div class="row"><button class="btn" data-act="openImp">네이버 일정 가져오기</button><button class="btn line" data-act="impClear">가져온 일정 모두 지우기</button></div>
     <label class="f">일정 알림<select id="cfAlarm"><option value="0">알림 없음</option><option value="10">10분 전</option><option value="30">30분 전</option><option value="60">1시간 전</option><option value="1440">하루 전</option></select></label>
     <details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">아이폰 캘린더에 네이버 캘린더 연결하기 (처음 한 번)</summary>
       <ol class="steps">
@@ -332,7 +362,7 @@ button.act{min-height:34px;font-weight:700;border:1.5px solid var(--acc);backgro
       <li>홈 화면의 아이콘으로 열면 일반 앱처럼 전체 화면으로 열리고, 인터넷이 없어도 동작해요.</li>
     </ol>
   </div>
-  <p class="small" style="text-align:center;margin-top:24px">개인비서 단독 앱 · 버전 1.0</p>
+  <p class="small" style="text-align:center;margin-top:24px">개인비서 단독 앱 · 버전 1.1</p>
 </section>
 </main>
 
@@ -462,7 +492,7 @@ function evRow(e,isToday){const[ap,hm]=ampm(e.time);const n=nowHM();let cls='';
  if(isToday&&e.time&&e.time<n){const later=S.events.some(o=>o!==e&&o.date===e.date&&o.time&&o.time<=n&&o.time>e.time);cls=later?' past':' now'}
  return`<li class="ev${cls}"><div class="tm"><small>${ap||'&nbsp;'}</small><b class="num">${esc(hm)}</b></div>
  <div><div class="et">${esc(e.t)}</div>${e.note?`<div class="en">${esc(e.note)}</div>`:''}</div>
- <div class="eb"><button class="nv" data-act="ics" data-id="${esc(e.id)}" aria-label="네이버 캘린더로 보내기">네이버로</button><button class="ghost" data-act="del" data-k="events" data-id="${esc(e.id)}" aria-label="삭제">✕</button></div></li>`}
+ <div class="eb">${e.src==='naver'?'<span class="nb">네이버</span>':`<button class="nv" data-act="ics" data-id="${esc(e.id)}" aria-label="네이버 캘린더로 보내기">네이버로</button>`}<button class="ghost" data-act="del" data-k="events" data-id="${esc(e.id)}" aria-label="삭제">✕</button></div></li>`}
 const tSort=(a,b)=>(b.pri-a.pri)||((a.due||'9')).localeCompare(b.due||'9');
 function grouped(list){if(!list.length)return'<div class="empty">일정이 없어요.</div>';let h='',d='';
  for(const e of list){if(e.date!==d){if(d)h+='</ul>';d=e.date;h+=`<div class="day">${esc(dLabel(d))} · ${esc(dLong(d))}</div><ul class="list">`}h+=evRow(e,e.date===today())}return h+'</ul>'}
@@ -497,7 +527,7 @@ function rNotes(){const q=$('#nq').value.trim().toLowerCase();
   return x.id===editId?`<div class="note"><textarea id="edT" aria-label="메모 편집">${esc(draft)}</textarea><div class="row" style="justify-content:flex-end"><button class="ghost" data-act="cancelNote">취소</button><button class="btn" data-act="saveNote" data-id="${esc(x.id)}">저장</button></div></div>`
   :`<div class="note"><p>${esc(x.body)}</p><div class="meta"><span>${esc(when)}</span><span><button class="ghost" data-act="editNote" data-id="${esc(x.id)}">편집</button><button class="ghost" data-act="del" data-k="notes" data-id="${esc(x.id)}" aria-label="삭제">✕</button></span></div></div>`}).join('')
   :`<div class="empty">${q?'검색 결과가 없어요.':'메모가 없어요.'}</div>`}
-function actHtml(a){if(a.ics){const ev=S.events.find(e=>e.id===a.ics);return`<span class="act">${esc(a.t)}</span>${ev?`<button class="act" data-act="ics" data-id="${esc(ev.id)}">네이버 캘린더로 보내기</button>`:''}`}
+function actHtml(a){if(a.open)return`<button class="act" data-act="openImp">${esc(a.t)}</button>`;if(a.ics){const ev=S.events.find(e=>e.id===a.ics);return`<span class="act">${esc(a.t)}</span>${ev?`<button class="act" data-act="ics" data-id="${esc(ev.id)}">네이버 캘린더로 보내기</button>`:''}`}
  if(a.undo)return`<span class="act">${esc(a.t)}</span>`;return`<span class="act">${esc(a.t)}</span>`}
 function rChat(){
  $('#welcome').hidden=S.chat.length>0;
@@ -586,6 +616,8 @@ function respond(q){const t=q.trim();const acts=[];let r='';
  if(/^(취소|되돌려|되돌리기|실행\s*취소|방금\s*거\s*취소)/.test(t)){if(!last)return{r:'되돌릴 작업이 없어요.',acts};const{k,i,item}=last;
   if(item&&k){S[k].splice(Math.min(i,S[k].length),0,item);last=null;return{r:'방금 지운 것을 되돌렸어요.',acts}}return{r:'되돌릴 작업이 없어요.',acts}}
  if(/브리핑|하루\s*요약|오늘\s*요약/.test(t))return{r:briefing(),acts};
+ if(/네이버/.test(t)&&/(가져|불러|당겨|동기화|연동|받아)/.test(t)){acts.push({t:'네이버 일정 가져오기 열기',open:1});
+  return{r:'단축어로 네이버 일정을 복사한 뒤, 일정 탭의 \'네이버 캘린더에서 가져오기\'에서 \'복사한 일정 가져오기\'를 누르면 돼요. 단축어 만드는 법도 거기에 있어요.',acts}}
  const isAdd=/(추가|등록|잡아|넣어|만들어|저장|기록|적어)/.test(t);
  // 일정 확인
  if(!isAdd&&/(일정|약속|스케줄|뭐\s*있|계획)/.test(t)&&/(뭐|있|알려|보여|확인|어때|\?|일정$|스케줄$)/.test(t)){
@@ -660,6 +692,77 @@ if(SR){$('#mic').hidden=false;
    rec.onend=()=>{listening=false;$('#mic').classList.remove('on');if($('#hint').textContent.startsWith('듣고'))$('#hint').textContent='';const v=heard.trim();if(v){$('#q').value='';ask(v)}};
    rec.start()}catch(e){$('#hint').textContent='음성 인식을 시작하지 못했어요. 키보드의 받아쓰기 버튼을 써 보세요.'}})}
 
+/* ---------- 네이버 캘린더 가져오기 (기기 안에서만 처리) ---------- */
+const WDN=['SU','MO','TU','WE','TH','FR','SA'];
+function icsUnesc(s){return s.replace(/\\n/gi,'\n').replace(/\\([,;\\:])/g,'$1').trim()}
+function icsDT(v,params){const m=String(v).trim().match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/);if(!m)return null;
+ if(!m[4]||/(^|;)VALUE=DATE($|;)/.test(params||''))return{date:`${m[1]}-${m[2]}-${m[3]}`,time:''};
+ if(m[7]){const d=new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]));return{date:ymd(d),time:pad(d.getHours())+':'+pad(d.getMinutes())}}
+ return{date:`${m[1]}-${m[2]}-${m[3]}`,time:`${m[4]}:${m[5]}`}}
+function parseIcs(text){const lines=text.replace(/\r\n?/g,'\n').replace(/\n[ \t]/g,'').split('\n');const out=[];let cur=null,inAlarm=false;
+ for(const ln of lines){const L=ln.toUpperCase();
+  if(L==='BEGIN:VEVENT'){cur={ex:[]};continue}if(L==='END:VEVENT'){if(cur)out.push(cur);cur=null;continue}
+  if(!cur)continue;if(L.startsWith('BEGIN:VALARM')){inAlarm=true;continue}if(L.startsWith('END:VALARM')){inAlarm=false;continue}if(inAlarm)continue;
+  const i=ln.indexOf(':');if(i<0)continue;const head=ln.slice(0,i),val=ln.slice(i+1);const parts=head.split(';');const name=parts.shift().toUpperCase();const params=parts.join(';').toUpperCase();
+  if(name==='SUMMARY')cur.t=icsUnesc(val);else if(name==='LOCATION')cur.loc=icsUnesc(val);else if(name==='UID')cur.uid=val.trim();
+  else if(name==='DTSTART')cur.s=icsDT(val,params);else if(name==='DTEND')cur.e=icsDT(val,params);else if(name==='RRULE')cur.rr=val.trim();
+  else if(name==='EXDATE')val.split(',').forEach(v=>{const d=icsDT(v,params);if(d)cur.ex.push(d.date)});
+  else if(name==='STATUS')cur.st=val.trim().toUpperCase();else if(name==='RECURRENCE-ID')cur.rid=icsDT(val,params)}
+ return out}
+function addMonths(s,n){const[y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1+n,d);return t.getDate()===d?ymd(t):''}
+function expand(ev,from,to){const s=ev.s.date;if(!ev.rr)return s>=from&&s<=to?[s]:[];
+ const R={};ev.rr.split(';').forEach(p=>{const[k,v]=p.split('=');if(k)R[k.toUpperCase()]=(v||'').toUpperCase()});
+ const iv=Math.max(1,+R.INTERVAL||1),cnt=+R.COUNT||0,until=R.UNTIL?(icsDT(R.UNTIL,'')||{}).date||'9999-12-31':'9999-12-31';
+ const res=[];let n=0;const ex=ev.ex||[];
+ const take=x=>{if(!x||x<s)return true;if(x>until||x>to)return false;n++;if(cnt&&n>cnt)return false;if(x>=from&&!ex.includes(x))res.push(x);return true};
+ if(R.FREQ==='WEEKLY'&&R.BYDAY){const days=R.BYDAY.split(',').map(x=>WDN.indexOf(x.slice(-2))).filter(x=>x>=0).sort();let wk=addDays(s,-parse(s).getDay());
+  for(let g=0;g<6000;g++){for(const wd of days){if(!take(addDays(wk,wd)))return res}wk=addDays(wk,7*iv)}return res}
+ for(let k=0;k<20000;k++){let x;
+  if(R.FREQ==='DAILY')x=addDays(s,k*iv);else if(R.FREQ==='WEEKLY')x=addDays(s,7*k*iv);else if(R.FREQ==='MONTHLY')x=addMonths(s,k*iv);else if(R.FREQ==='YEARLY')x=addMonths(s,12*k*iv);else return s>=from&&s<=to?[s]:[];
+  if(x&&!take(x))break;if(res.length>800)break}
+ return res}
+function parseLoose(dt){dt=String(dt||'').trim();const m=dt.match(/(\d{4})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/);if(!m)return null;
+ const date=okD(`${m[1]}-${pad(m[2])}-${pad(m[3])}`);let time='';const r=dt.slice(m.index+m[0].length);
+ const t=r.match(/(오전|오후|AM|PM)?\s*(\d{1,2}):(\d{2})\s*(AM|PM|오전|오후)?/i);
+ if(t){let hh=+t[2];const ap=(t[1]||t[4]||'').toLowerCase();if((ap==='오후'||ap==='pm')&&hh<12)hh+=12;if((ap==='오전'||ap==='am')&&hh===12)hh=0;if(hh<24)time=pad(hh)+':'+t[3]}
+ return date?{date,time}:null}
+function parseLines(text){const out=[];
+ for(const raw of text.split(/\r?\n/)){const ln=raw.trim();if(!ln)continue;const f=ln.split(/\s*[|\t]\s*/);let s,e,t,loc='';
+  if(f.length>=3){s=parseLoose(f[0]);e=parseLoose(f[1]);t=f[2];loc=f[3]||''}
+  else{s=parseLoose(ln);t=ln.replace(/(\d{4})\s*[.\-\/년]\s*\d{1,2}\s*[.\-\/월]\s*\d{1,2}\s*일?\.?/,'').replace(/(오전|오후)?\s*\d{1,2}:\d{2}\s*(AM|PM)?/i,'').replace(/^[\s|,-]+|[\s|,-]+$/g,'')}
+  if(!s||!t)continue;
+  const allday=s.time==='00:00'&&e&&((e.date>s.date&&(!e.time||e.time==='00:00'))||(e.date===s.date&&e.time==='23:59'));
+  out.push({t:t.slice(0,200),s:{date:s.date,time:allday?'':s.time},loc:String(loc).slice(0,200),uid:'',ex:[]})}
+ return out}
+function importEvents(list){const from=addDays(today(),-30),to=addDays(today(),365);const ov={};const items=[];
+ for(const ev of list)if(ev.rid&&ev.uid)(ov[ev.uid]=ov[ev.uid]||[]).push(ev.rid.date);
+ for(const ev of list){if(!ev.s||!ev.t||ev.st==='CANCELLED')continue;if(ev.uid&&/@personal-assistant$/.test(ev.uid))continue;
+  if(!ev.rid&&ev.uid&&ov[ev.uid])ev.ex=(ev.ex||[]).concat(ov[ev.uid]);
+  const dates=ev.rid?(ev.s.date>=from&&ev.s.date<=to?[ev.s.date]:[]):expand(ev,from,to);
+  for(const d of dates){items.push({t:String(ev.t).slice(0,200),date:d,time:ev.s.time||'',note:String(ev.loc||'').slice(0,200),key:ev.uid?ev.uid+'|'+d:'l|'+d+'|'+(ev.s.time||'')+'|'+norm(ev.t)});if(items.length>=3000)break}}
+ if(!items.length)return{n:0};
+ const ds=items.map(x=>x.date).sort(),lo=ds[0],hi=ds[ds.length-1];
+ const lineMode=items[0].key.startsWith('l|');const ukeys=new Set(items.map(x=>x.key.split('|')[0]));
+ S.events=S.events.filter(e=>{if(e.src!=='naver')return true;const k=e.key||'';const isLine=k.startsWith('l|');
+  if(lineMode)return!(isLine&&e.date>=lo&&e.date<=hi);
+  return!(!isLine&&(ukeys.has(k.split('|')[0])||(e.date>=lo&&e.date<=hi)))});
+ const seen=new Set();let n=0,dup=0;
+ for(const x of items){if(seen.has(x.key))continue;seen.add(x.key);
+  if(S.events.some(e=>e.date===x.date&&(e.time||'')===x.time&&norm(e.t)===norm(x.t))){dup++;continue}
+  S.events.push({id:uid(),t:x.t,date:x.date,time:x.time,note:x.note,src:'naver',key:x.key});n++}
+ S.sample=false;S.cfg.lastImport=Date.now();save();return{n,dup,lo,hi}}
+function doImport(text){text=String(text||'');
+ if(!text.trim()){toast('가져올 내용이 없어요. 단축어를 먼저 실행해 주세요');return}
+ if(text.length>5e6){toast('내용이 너무 커요');return}
+ let list;try{list=/BEGIN:VCALENDAR|BEGIN:VEVENT/i.test(text)?parseIcs(text):parseLines(text)}catch(e){list=[]}
+ const r=list.length?importEvents(list):{n:0};
+ if(!r.n&&!r.dup){toast('일정을 찾지 못했어요. 형식을 확인해 주세요');$('#impLast').textContent='읽을 수 있는 일정이 없었어요. 한 줄에 "시작일 | 종료일 | 제목 | 위치" 형식이거나 .ics 내용이어야 해요.';return}
+ $('#impT').value='';
+ const msg=`네이버 일정 ${r.n}개를 가져왔어요${r.dup?` (이미 있던 ${r.dup}개는 건너뜀)`:''}.`;
+ const fy=d=>(d.slice(0,4)!==today().slice(0,4)?d.slice(0,4)+'년 ':'')+dLabel(d);toast(msg);$('#impLast').textContent=`${msg} 기간: ${fy(r.lo)} ~ ${fy(r.hi)}`;
+ S.chat.push({r:'a',c:msg+' 일정 탭과 오늘 화면에서 볼 수 있어요.',acts:[],at:Date.now()});save()}
+$('#impF').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>5e6){toast('파일이 너무 커요');return}doImport(await f.text())});
+
 /* ---------- 이벤트 ---------- */
 let wipeArm=0;
 document.addEventListener('click',e=>{
@@ -680,11 +783,18 @@ document.addEventListener('click',e=>{
  else if(act==='wipe'){if(Date.now()-wipeArm>4000){wipeArm=Date.now();b.textContent='한 번 더 누르면 전부 지워져요';setTimeout(()=>{b.textContent='모든 데이터 지우기'},4000);return}
   S=normalize({savedAt:0,tasks:[],events:[],notes:[],chat:[],cfg:S.cfg});b.textContent='모든 데이터 지우기';save();toast('모든 데이터를 지웠어요')}
  else if(act==='ics'){const ev=S.events.find(x=>x.id===id);if(ev)sendIcs([ev],`일정 ${ev.date} ${ev.t}`)}
- else if(act==='icsAll')sendIcs(S.events.filter(x=>x.date>=today()).sort(byDT),`다가오는 일정 ${today()}`);
+ else if(act==='icsAll')sendIcs(S.events.filter(x=>x.date>=today()&&x.src!=='naver').sort(byDT),`다가오는 일정 ${today()}`);
  else if(act==='lockNow')lockNow();
  else if(act==='setPw')setPw();
  else if(act==='offPw')offPw();
  else if(act==='backup')backup();
+ else if(act==='openImp'){location.hash='events';showTab('events');$('#impBox').open=true;setTimeout(()=>$('#impBox').scrollIntoView({block:'start'}),50)}
+ else if(act==='impClip'){if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(doImport).catch(()=>{toast('붙여넣기가 허용되지 않았어요. 아래 칸에 길게 눌러 붙여넣어 주세요');$('#impT').focus()});else{toast('아래 칸에 길게 눌러 붙여넣어 주세요');$('#impT').focus()}}
+ else if(act==='impFile')$('#impF').click();
+ else if(act==='impText')doImport($('#impT').value);
+ else if(act==='impClear'){const n=S.events.filter(x=>x.src==='naver').length;if(!n){toast('가져온 네이버 일정이 없어요');return}
+  if(Date.now()-wipeArm>4000){wipeArm=Date.now();b.textContent=`한 번 더 누르면 ${n}개를 지워요`;setTimeout(()=>{b.textContent='가져온 일정 모두 지우기'},4000);return}
+  S.events=S.events.filter(x=>x.src!=='naver');b.textContent='가져온 일정 모두 지우기';save();toast(`가져온 네이버 일정 ${n}개를 지웠어요`)}
  else if(act==='restore')$('#rsF').click();
 });
 async function setPw(){const a=$('#pw1').value,b=$('#pw2').value;
