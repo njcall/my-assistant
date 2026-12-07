@@ -404,7 +404,7 @@ button.act{min-height:34px;font-weight:700;border:1.5px solid var(--acc);backgro
       <li>홈 화면의 아이콘으로 열면 일반 앱처럼 전체 화면으로 열리고, 인터넷이 없어도 동작해요.</li>
     </ol>
   </div>
-  <p class="small" style="text-align:center;margin-top:24px">개인비서 단독 앱 · 버전 1.3</p>
+  <p class="small" style="text-align:center;margin-top:24px">개인비서 단독 앱 · 버전 1.3.1</p>
 </section>
 </main>
 
@@ -811,7 +811,9 @@ function annIcs(list){const st=new Date().toISOString().replace(/[-:]/g,'').repl
  L.push('END:VCALENDAR');return{text:L.join('\r\n')+'\r\n',n}}
 function sendAnnIcs(list,name){const r=annIcs(list);if(!r.n){toast('보낼 기념일이 없어요');return}
  download(fileName(name)+'.ics',r.text,'text/calendar');toast(IOS?"'추가'를 누르고 캘린더를 네이버 캘린더로 고르세요":'파일을 네이버 캘린더에서 가져오기 하세요')}
-function importAnniv(text,quiet){text=String(text||'').replace(/^\s*기념일\s*[|｜]\s*/gm,'');let list=[];try{list=/BEGIN:VCALENDAR|BEGIN:VEVENT/i.test(text)?parseIcs(text).filter(e=>e.s&&e.t).map(e=>({t:e.t,s:e.s})):parseLines(text)}catch(e){}
+const ANN_RE=/^[\s​﻿"'“”‘’\[(【]*(기념일|기념|anniv(ersary)?)[\s\])】"'”’]*([|｜¦│:：,，;\-–—>]+|\s+|(?=\d)|$)\s*/i;
+const isAnnLine=l=>ANN_RE.test(l);
+function importAnniv(text,quiet){text=String(text||'').split(/\r?\n/).map(l=>l.replace(ANN_RE,'')).join('\n');let list=[];try{list=/BEGIN:VCALENDAR|BEGIN:VEVENT/i.test(text)?parseIcs(text).filter(e=>e.s&&e.t).map(e=>({t:e.t,s:e.s})):parseLines(text)}catch(e){}
  const from=today();const seen=new Set();const items=[];
  for(const e of list){const t=String(e.t).slice(0,200);const k=norm(t);if(seen.has(k))continue;let d=e.s.date;
   if(d<from){const m=+d.slice(5,7),dd=+d.slice(8,10);d=solarOn(+from.slice(0,4),m,dd);if(d<from)d=solarOn(+from.slice(0,4)+1,m,dd)}
@@ -900,7 +902,9 @@ function doImport(text){text=String(text||'');
  if(text.length>5e6){toast('내용이 너무 커요');return}
  snapImport();
  let annText='',evText=text;
- if(!/BEGIN:VCALENDAR|BEGIN:VEVENT/i.test(text)){const ls=text.split(/\r?\n/);const isA=l=>/^\s*기념일\s*[|｜]/.test(l);annText=ls.filter(isA).join('\n');evText=ls.filter(l=>!isA(l)).join('\n')}
+ if(!/BEGIN:VCALENDAR|BEGIN:VEVENT/i.test(text)){const ls=text.split(/\r?\n/).filter(l=>l.trim());const marked=ls.filter(isAnnLine);
+  if(marked.length&&(marked.length===ls.length||(isAnnLine(ls[0])&&marked.length===1))){annText=ls.join('\n');evText=''}
+  else{annText=marked.join('\n');evText=ls.filter(l=>!isAnnLine(l)).join('\n')}}
  const an=annText?importAnniv(annText,true):0;
  let list=[];if(evText.trim()){try{list=/BEGIN:VCALENDAR|BEGIN:VEVENT/i.test(evText)?parseIcs(evText):parseLines(evText)}catch(e){list=[]}}
  const r=list.length?importEvents(list):{n:0};

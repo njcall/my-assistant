@@ -1,6 +1,6 @@
 // 개인비서 오프라인 서비스 워커
 // 앱 파일만 캐시합니다. 사용자 데이터는 캐시하거나 외부로 보내지 않습니다.
-const CACHE = 'pa-v4';
+const CACHE = 'pa-v5';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
