@@ -168,6 +168,12 @@ button.act{min-height:34px;font-weight:700;border:1.5px solid var(--acc);backgro
 .shSub>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700;font-size:15px}
 .shBody{display:grid;gap:10px;padding-bottom:6px}
 .shBody textarea{min-height:80px;font-size:14px}
+.evb{display:block;width:100%;text-align:left;padding:0;min-height:44px;border-radius:8px;cursor:pointer}
+.nb.sent{color:var(--mut);border-color:var(--line)}
+.nv.sentB{color:var(--mut);font-weight:500}
+.tt.tap{cursor:pointer}
+.tk.edit{display:block;padding:10px 0}
+.tkE{display:grid;gap:8px}
 .set h3{font-size:16px;margin:26px 0 8px}
 .set .card{background:var(--card);border-radius:16px;padding:14px 16px;display:grid;gap:10px}
 .set label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
@@ -280,15 +286,16 @@ button.act{min-height:34px;font-weight:700;border:1.5px solid var(--acc);backgro
     <button class="btn line" data-act="openImp"><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px;margin-right:4px"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>네이버에서 가져오기</button>
   </div>
   <form class="add" id="fEvent" hidden>
+    <b id="evFormH" style="font-size:15px">새 일정</b>
     <input id="evT" placeholder="일정 제목" required autocomplete="off" aria-label="일정 제목">
     <div class="row">
       <label class="f2"><span>날짜</span><input type="date" id="evD" required></label>
       <label class="f2"><span>시간 · 비우면 종일</span><input type="time" id="evH"></label>
     </div>
     <input id="evN" placeholder="장소나 메모 (선택)" autocomplete="off" aria-label="장소나 메모">
-    <div class="row" style="justify-content:flex-end"><button type="button" class="btn line" data-act="evClose">닫기</button><button class="btn">추가</button></div>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="btn line" data-act="evDel" id="evDel" hidden style="margin-right:auto;color:var(--acc)">삭제</button><button type="button" class="btn line" data-act="evClose">닫기</button><button class="btn" id="evSave">추가</button></div>
   </form>
-  <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:4px"><h2 style="margin:0">다가오는 일정</h2><button class="nv" data-act="icsAll">전체를 네이버 캘린더로</button></div>
+  <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:4px"><h2 style="margin:0">다가오는 일정</h2><button class="nv" data-act="icsAll">안 보낸 일정 모두 네이버로</button></div>
   <div id="evL"></div>
   <details style="margin-top:24px"><summary style="cursor:pointer;color:var(--mut);min-height:44px;display:flex;align-items:center">지난 일정</summary><div id="evP"></div></details>
 </section>
@@ -296,6 +303,7 @@ button.act{min-height:34px;font-weight:700;border:1.5px solid var(--acc);backgro
 <section class="pane wrap" data-pane="anniv" hidden>
   <div class="bar"><button class="btn acc" data-act="anOpen" id="anOpenB">＋ 새 기념일</button></div>
   <form class="add" id="fAnn" hidden>
+    <b id="anFormH" style="font-size:15px">새 기념일</b>
     <input id="anT" placeholder="예: 엄마 생신, 결혼기념일" required autocomplete="off" aria-label="기념일 이름">
     <div class="row">
       <select id="anK" aria-label="종류" style="flex:1 1 140px"><option value="birth">생일</option><option value="anniv">기념일</option><option value="memorial">기일</option><option value="count">날짜 세기 (100일 등)</option></select>
@@ -307,7 +315,7 @@ button.act{min-height:34px;font-weight:700;border:1.5px solid var(--acc);backgro
       <input id="anY" type="number" inputmode="numeric" min="1900" max="2100" placeholder="연도 (선택)" aria-label="연도">
     </div>
     <p class="small" id="anHint" style="margin:0">연도를 넣으면 나이나 몇 주년인지 알려드려요.</p>
-    <div class="row" style="justify-content:flex-end"><button type="button" class="btn line" data-act="anClose">닫기</button><button class="btn">기념일 추가</button></div>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="btn line" data-act="anClose">닫기</button><button class="btn" id="anSave">기념일 추가</button></div>
   </form>
   <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:4px"><h2 style="margin:0">다가오는 순서</h2><button class="nv" data-act="annIcsAll">전체를 네이버 캘린더로</button></div>
   <ul class="list" id="anL2"></ul>
@@ -350,7 +358,9 @@ button.act{min-height:34px;font-weight:700;border:1.5px solid var(--acc);backgro
   <div class="card">
     <p style="margin:0;font-size:15px">일정 옆 <b class="ok">네이버로</b> 버튼을 누르면 캘린더 파일이 열려요. 아이폰에서 '추가'를 누르고 저장할 캘린더로 네이버 캘린더를 고르면 네이버에 바로 들어가요.</p>
     <div class="row"><button class="btn" data-act="openImp">네이버 일정 가져오기</button><button class="btn line" data-act="impClear">가져온 일정 모두 지우기</button></div>
-    <label class="f">기념일 알림<select id="cfAnnAlarm"><option value="0">알림 없음</option><option value="d0">당일 오전 9시</option><option value="d1">하루 전 오전 9시</option><option value="d7">일주일 전 오전 9시</option></select></label>
+    <label class="f">네이버로 보내는 방법<select id="cfSend"><option value="sc">단축어로 바로 넣기 (권장)</option><option value="ics">캘린더 파일(.ics) 열기</option></select></label>
+    <button class="btn line" data-act="sendHelp" type="button">'네이버 일정 추가' 단축어 만드는 법</button>
+    <label class="f">기념일 알림 <span class="small" style="display:inline">(캘린더 파일로 보낼 때)</span><select id="cfAnnAlarm"><option value="0">알림 없음</option><option value="d0">당일 오전 9시</option><option value="d1">하루 전 오전 9시</option><option value="d7">일주일 전 오전 9시</option></select></label>
     <label class="f">일정 알림<select id="cfAlarm"><option value="0">알림 없음</option><option value="10">10분 전</option><option value="30">30분 전</option><option value="60">1시간 전</option><option value="1440">하루 전</option></select></label>
     <details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">아이폰 캘린더에 네이버 캘린더 연결하기 (처음 한 번)</summary>
       <ol class="steps">
@@ -392,7 +402,7 @@ button.act{min-height:34px;font-weight:700;border:1.5px solid var(--acc);backgro
       <li>홈 화면의 아이콘으로 열면 일반 앱처럼 전체 화면으로 열리고, 인터넷이 없어도 동작해요.</li>
     </ol>
   </div>
-  <p class="small" style="text-align:center;margin-top:24px">개인비서 단독 앱 · 버전 1.4</p>
+  <div class="row" style="justify-content:center;align-items:center;margin-top:24px;gap:10px"><span class="small" id="verTxt">개인비서 단독 앱 · 버전 1.5</span><button class="btn line" data-act="checkUpd" style="min-height:38px;font-size:14px">업데이트 확인</button></div>
 </section>
 </main>
 
@@ -427,6 +437,29 @@ button.act{min-height:34px;font-weight:700;border:1.5px solid var(--acc);backgro
       <p class="small" style="margin-top:6px">두 단축어는 하나씩 실행하고 그때마다 가져오세요. 클립보드에는 마지막에 복사한 것만 남아요.</p>
     </div>
   </details>
+</section>
+
+<section class="sheet" id="sendSheet" role="dialog" aria-modal="true" aria-labelledby="sendTitle" hidden>
+  <div class="grab"></div>
+  <div class="shHead"><h2 id="sendTitle">네이버로 보내기</h2><button class="ghost" data-act="closeSend" aria-label="닫기">✕</button></div>
+  <p class="shLead">아이폰 단축어 '네이버 일정 추가'가 일정을 네이버 캘린더에 바로 넣어요. 처음 한 번만 단축어를 만들면 돼요.</p>
+  <details class="shSub" id="sendSteps"><summary>단축어 만드는 법 (처음 한 번)</summary>
+    <div class="shBody">
+      <ol class="steps">
+        <li>단축어 앱 → <b>+</b> → 이름을 정확히 <b>네이버 일정 추가</b>로 정해요.</li>
+        <li><b>텍스트 분할</b>을 추가하고, 텍스트 칸에 <b>단축어 입력</b>을 넣고 분할 기준은 <b>새로운 줄</b>로 둬요.</li>
+        <li><b>각 항목을 반복</b>을 추가해요 (분할된 텍스트의 각 항목).</li>
+        <li>반복 안에 <b>텍스트 분할</b>을 하나 더 넣어요. 텍스트는 <b>반복 항목</b>, 분할 기준은 <b>사용자 지정</b>을 고르고 <code>|</code>를 입력해요.</li>
+        <li>반복 안에 <b>목록에서 항목 가져오기</b>를 4개 넣어요. 모두 '분할된 텍스트'에서 <b>인덱스의 항목</b>을 고르고 번호를 1, 2, 3, 4로 해요. 헷갈리지 않게 각 결과를 눌러 이름을 제목·시작·종료·위치로 바꾸면 좋아요.</li>
+        <li>반복 안에 <b>캘린더 이벤트 추가</b>(새로운 이벤트 추가)를 넣어요. 화면에 '○부터 ○까지 ○ 추가'처럼 보여요. 시작에 '시작', 끝에 '종료', 제목에 '제목'을 넣고, 펼쳐서 <b>캘린더</b>를 네이버의 <b>내캘린더</b>로, 위치에 '위치'를 넣어요. 알림도 여기서 정해요.</li>
+        <li>(선택) 반복 종료 뒤에 <b>알림 표시</b>로 '네이버 캘린더에 넣었어요'를 넣으면 끝난 걸 알 수 있어요.</li>
+      </ol>
+      <p class="small">종일 일정과 기념일은 그날 0시~23시 59분 일정으로 들어가요.</p>
+    </div>
+  </details>
+  <label class="lbl" style="padding:0"><input type="checkbox" id="sendReady">단축어를 만들었어요. 다음부터 이 안내 없이 바로 보내기</label>
+  <button class="btn acc big" data-act="sendGo" id="sendGoB">단축어로 보내기</button>
+  <button class="btn line" data-act="sendIcsGo">대신 캘린더 파일로 보내기</button>
 </section>
 
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button data-act="undo" id="undoB">실행 취소</button></div>
@@ -490,7 +523,7 @@ function sample(){const t=today();return{savedAt:0,sample:true,
 let REC=null;try{REC=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
 let S=null,started=false,storeRec=null;
 function normalize(o){o=o&&Array.isArray(o.tasks)?o:sample();o.events=o.events||[];o.notes=o.notes||[];o.chat=o.chat||[];o.anniv=o.anniv||[];
- o.cfg=Object.assign({name:'',voice:false,keep:'7',auto:'5',alarm:'30',annAlarm:'d1',lastBackup:0},o.cfg||{});return o}
+ o.cfg=Object.assign({name:'',voice:false,keep:'7',auto:'5',alarm:'30',annAlarm:'d1',sendMode:'sc',scReady:false,lastBackup:0},o.cfg||{});return o}
 function pruneChat(){const k=S.cfg.keep;if(k==='none')return;const lim=Date.now()-(+k)*864e5;S.chat=S.chat.filter(m=>(m.at||0)>lim).slice(-60)}
 function forStore(){const o=Object.assign({},S);if(S.cfg.keep==='none')o.chat=[];return o}
 const setStatus=t=>{const e=$('#stt');if(e)e.textContent=t};
@@ -546,17 +579,61 @@ function sendIcs(evs,name){if(!evs.length){toast('보낼 일정이 없어요');r
  download(fileName(name)+'.ics',ics(evs),'text/calendar');
  toast(IOS?"'추가'를 누르고 캘린더를 네이버 캘린더로 고르세요":'파일을 네이버 캘린더에서 가져오기 하세요')}
 
+/* ---------- 네이버로 보내기 (단축어) ---------- */
+const SC_NAME='네이버 일정 추가';
+const scClean=s=>String(s||'').replace(/[|\r\n]+/g,' ').trim();
+function evLine(e){let st,en;if(e.time){const[h,m]=e.time.split(':').map(Number);const s=parse(e.date);s.setHours(h,m);const x=new Date(s.getTime()+3600000);st=`${e.date} ${e.time}`;en=`${ymd(x)} ${pad(x.getHours())}:${pad(x.getMinutes())}`}else{st=`${e.date} 00:00`;en=`${e.date} 23:59`}
+ return[scClean(e.t),st,en,scClean(e.note)].join('|')}
+function annOcc(a){const out=[];const T=today(),Y=+T.slice(0,4);if(a.src==='naver')return out;
+ if(a.type==='count'&&a.year){const start=solarOn(a.year,a.m,a.d);if(!start)return out;let k=0;for(let i=1;i<=100&&k<12;i++){const d=addDays(start,i*100-1);if(d>=T){out.push({date:d,t:`${a.t} ${i*100}일`});k++}}
+  for(let y=Math.max(1,Y-a.year);y<=Y-a.year+10;y++){const d=solarOn(a.year+y,a.m,a.d);if(d&&d>=T)out.push({date:d,t:`${a.t} ${y}주년`})}return out.sort((x,y)=>x.date<y.date?-1:1)}
+ if(a.lunar){for(const d of lunarNext(a.m,a.d,T,10))out.push({date:d,t:`${a.t} (음력 ${a.m}.${a.d})`});return out}
+ for(let y=Y;y<=Y+10&&out.length<10;y++){const d=solarOn(y,a.m,a.d);if(d&&d>=T)out.push({date:d,t:a.t})}return out}
+let pendingSend=null;
+function openSend(job){pendingSend=job;$('#sendSteps').open=!S.cfg.scReady;$('#sendReady').checked=!!S.cfg.scReady;$('#sendGoB').hidden=!job;$('[data-act=sendIcsGo]').hidden=!job;
+ $('#sheetBg').hidden=false;$('#sendSheet').hidden=false;document.body.style.overflow='hidden'}
+function closeSend(){$('#sendSheet').hidden=true;if($('#impSheet').hidden){$('#sheetBg').hidden=true;document.body.style.overflow=''}}
+function runShortcut(lines){const url='shortcuts://run-shortcut?name='+encodeURIComponent(SC_NAME)+'&input=text&text='+encodeURIComponent(lines.join('\n'));
+ const a=document.createElement('a');a.href=url;a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+function doSend(job,mode){
+ if(mode==='ics'){if(job.kind==='ev')sendIcs(job.items,job.name);else sendAnnIcs(job.items,job.name);return}
+ const lines=job.kind==='ev'?job.items.map(evLine):job.items.flatMap(a=>annOcc(a).map(o=>[scClean(o.t),`${o.date} 00:00`,`${o.date} 23:59`,''].join('|')));
+ if(!lines.length){toast('보낼 내용이 없어요');return}
+ runShortcut(lines);job.items.forEach(x=>x.sent=true);save();
+ toast(`단축어로 ${lines.length}개를 보냈어요. 단축어가 안 열리면 이름이 '${SC_NAME}'인지 확인해 주세요`)}
+function sendJob(job){if(!job.items.length){toast('보낼 내용이 없어요');return}
+ if(S.cfg.sendMode==='ics'){doSend(job,'ics');return}
+ if(!IOS){toast('단축어 보내기는 아이폰에서만 돼요. 캘린더 파일로 보낼게요');doSend(job,'ics');return}
+ if(!S.cfg.scReady){openSend(job);return}
+ doSend(job,'sc')}
+
+/* ---------- 고치기 ---------- */
+let editEv=null,editTk=null,editAn=null;
+function openEvForm(e){editEv=e?e.id:null;$('#fEvent').hidden=false;$('#evOpenB').hidden=true;
+ $('#evT').value=e?e.t:'';$('#evD').value=e?e.date:today();$('#evH').value=e?(e.time||''):'';$('#evN').value=e?(e.note||''):'';
+ $('#evSave').textContent=e?'저장':'추가';$('#evDel').hidden=!e;$('#evFormH').textContent=e?'일정 고치기':'새 일정';
+ if(tabNow!=='events'){location.hash='events';showTab('events')}
+ requestAnimationFrame(()=>{$('#fEvent').scrollIntoView({block:'center'});if(!e)$('#evT').focus()})}
+function closeEvForm(){editEv=null;$('#fEvent').reset();$('#evD').value=today();$('#fEvent').hidden=true;$('#evOpenB').hidden=false}
+function openAnForm(a){editAn=a?a.id:null;$('#fAnn').hidden=false;$('#anOpenB').hidden=true;
+ $('#anT').value=a?a.t:'';$('#anK').value=a?a.type:'birth';$('#anM').value=a?a.m:new Date().getMonth()+1;$('#anD').value=a?a.d:new Date().getDate();$('#anY').value=a&&a.year?a.year:'';$('#anL').checked=!!(a&&a.lunar);
+ $('#anK').dispatchEvent(new Event('change'));$('#anSave').textContent=a?'저장':'기념일 추가';$('#anFormH').textContent=a?'기념일 고치기':'새 기념일';
+ if(tabNow!=='anniv'){location.hash='anniv';showTab('anniv')}requestAnimationFrame(()=>$('#fAnn').scrollIntoView({block:'center'}))}
+function closeAnForm(){editAn=null;$('#anT').value='';$('#anY').value='';$('#anL').checked=false;$('#fAnn').hidden=true;$('#anOpenB').hidden=false;$('#anSave').textContent='기념일 추가';$('#anFormH').textContent='새 기념일'}
+
 /* ---------- 렌더링 ---------- */
 function taskRow(x){const t=today();const late=x.due&&x.due<t&&!x.done;
+ if(x.id===editTk)return`<li class="tk edit"><div class="tkE"><input class="tkEt" value="${esc(x.t)}" aria-label="할 일"><div class="row"><input type="date" class="tkEd" value="${esc(x.due||'')}" aria-label="마감일"><label class="lbl"><input type="checkbox" class="tkEp"${x.pri?' checked':''}>중요</label></div><div class="row" style="justify-content:flex-end"><button class="btn line" data-act="tkCancel">취소</button><button class="btn" data-act="tkSave" data-id="${esc(x.id)}">저장</button></div></div></li>`;
  return`<li class="tk${x.done?' done':''}"><button class="ck" data-act="toggle" data-id="${esc(x.id)}" aria-label="${x.done?'완료 취소':'완료'}"><span>${x.done?'✓':''}</span></button>
- <div class="tt">${esc(x.t)}${x.due?`<span class="due${late?' late':''}">${late?'지남 · ':''}${esc(dLabel(x.due))}</span>`:''}</div>
+ <div class="tt tap" data-act="tkEdit" data-id="${esc(x.id)}" role="button" tabindex="0">${esc(x.t)}${x.due?`<span class="due${late?' late':''}">${late?'지남 · ':''}${esc(dLabel(x.due))}</span>`:''}</div>
  <button class="star${x.pri?' on':''}" data-act="pri" data-id="${esc(x.id)}" aria-label="중요 표시">★</button>
  <button class="ghost" data-act="del" data-k="tasks" data-id="${esc(x.id)}" aria-label="삭제">✕</button></li>`}
 function evRow(e,isToday){const[ap,hm]=ampm(e.time);const n=nowHM();let cls='';
  if(isToday&&e.time&&e.time<n){const later=S.events.some(o=>o!==e&&o.date===e.date&&o.time&&o.time<=n&&o.time>e.time);cls=later?' past':' now'}
  return`<li class="ev${cls}"><div class="tm"><small>${ap||'&nbsp;'}</small><b class="num">${esc(hm)}</b></div>
- <div><div class="et">${esc(e.t)}</div>${e.note?`<div class="en">${esc(e.note)}</div>`:''}</div>
- <div class="eb">${e.src==='naver'?'<span class="nb">네이버</span>':`<button class="nv" data-act="ics" data-id="${esc(e.id)}" aria-label="네이버 캘린더로 보내기">네이버로</button>`}<button class="ghost" data-act="del" data-k="events" data-id="${esc(e.id)}" aria-label="삭제">✕</button></div></li>`}
+ <button class="evb" data-act="evEdit" data-id="${esc(e.id)}" aria-label="${esc(e.t)} 고치기"><div class="et">${esc(e.t)}</div>${e.note?`<div class="en">${esc(e.note)}</div>`:''}</button>
+ <div class="eb">${e.src==='naver'?'<span class="nb">네이버</span>':`<button class="nv${e.sent?' sentB':''}" data-act="ics" data-id="${esc(e.id)}" aria-label="네이버 캘린더로 보내기">${e.sent?'보냄 ✓':'네이버로'}</button>`}<button class="ghost" data-act="del" data-k="events" data-id="${esc(e.id)}" aria-label="삭제">✕</button></div></li>`}
+function rTasksOnly(){render()}
 const tSort=(a,b)=>(b.pri-a.pri)||((a.due||'9')).localeCompare(b.due||'9');
 function grouped(list){if(!list.length)return'<div class="empty">일정이 없어요.</div>';let h='',d='';
  for(const e of list){if(e.date!==d){if(d)h+='</ul>';d=e.date;h+=`<div class="day">${esc(dLabel(d))} · ${esc(dLong(d))}</div><ul class="list">`}h+=evRow(e,e.date===today())}return h+'</ul>'}
@@ -815,8 +892,8 @@ function annSorted(){return S.anniv.map(a=>({a,nx:annNext(a)})).filter(x=>x.nx||
 function ddLabel(date){const n=daysBetween(today(),date);return n===0?'오늘':`D-${n}`}
 function annRow({a,nx}){const soon=nx&&daysBetween(today(),nx.date)<=7;
  return`<li class="an${soon?' soon':''}"><div class="dd"><b>${nx?esc(ddLabel(nx.date)):'—'}</b><small>${nx?esc(dLabel(nx.date)):'계산 불가'}</small></div>
- <div><div class="at">${esc(a.t)}</div><div class="as">${esc(annSub(a,nx))}</div></div>
- <div class="eb">${a.src==='naver'?'<span class="nb">네이버</span>':`<button class="nv" data-act="annIcs" data-id="${esc(a.id)}" aria-label="네이버 캘린더로 보내기">네이버로</button>`}<button class="ghost" data-act="del" data-k="anniv" data-id="${esc(a.id)}" aria-label="삭제">✕</button></div></li>`}
+ <button class="evb" data-act="anEdit" data-id="${esc(a.id)}" aria-label="${esc(a.t)} 고치기"><div class="at">${esc(a.t)}</div><div class="as">${esc(annSub(a,nx))}</div></button>
+ <div class="eb">${a.src==='naver'?'<span class="nb">네이버</span>':`<button class="nv" data-act="annIcs" data-id="${esc(a.id)}" aria-label="네이버 캘린더로 보내기">${a.sent?'보냄 ✓':'네이버로'}</button>`}<button class="ghost" data-act="del" data-k="anniv" data-id="${esc(a.id)}" aria-label="삭제">✕</button></div></li>`}
 function annIcs(list){const st=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');const al=S.cfg.annAlarm;
  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Personal Assistant//KO','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
  const ev=(uidv,date,title,rr)=>{L.push('BEGIN:VEVENT','UID:'+uidv+'@personal-assistant','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+date.replace(/-/g,''),'DTEND;VALUE=DATE:'+addDays(date,1).replace(/-/g,''));
@@ -853,7 +930,10 @@ $('#fAnn').addEventListener('submit',e=>{e.preventDefault();const t=$('#anT').va
  if(type==='count'&&!y){toast('날짜 세기는 시작한 연도가 필요해요');$('#anY').focus();return}
  if(y&&(y<1900||y>2100)){toast('연도를 확인해 주세요');return}
  if(!lunar&&!okD(`${y||2024}-${pad(m)}-${pad(d)}`)){toast('없는 날짜예요');return}
- S.anniv.push({id:uid(),t:t.slice(0,100),type,m,d,lunar,year:y||0});$('#anT').value='';$('#anY').value='';$('#anL').checked=false;$('#fAnn').hidden=true;$('#anOpenB').hidden=false;save();
+ if(editAn){const x=S.anniv.find(z=>z.id===editAn);if(x){const changed=x.t!==t||x.type!==type||x.m!==m||x.d!==d||(x.year||0)!==(y||0)||!!x.lunar!==lunar;const wasSent=x.sent;
+   Object.assign(x,{t:t.slice(0,100),type,m,d,lunar,year:y||0});if(changed&&wasSent)x.sent=false;closeAnForm();save();
+   toast(changed&&wasSent?'고쳤어요. 네이버에 이미 보낸 기념일이라 네이버에서 예전 것을 지우고 다시 보내 주세요':'고쳤어요')}else closeAnForm();return}
+ S.anniv.push({id:uid(),t:t.slice(0,100),type,m,d,lunar,year:y||0});closeAnForm();save();
  const a=S.anniv[S.anniv.length-1],nx=annNext(a);toast(nx?`${a.t} · ${ddLabel(nx.date)}`:'기념일을 추가했어요')});
 
 /* ---------- 네이버 캘린더 가져오기 (기기 안에서만 처리) ---------- */
@@ -917,8 +997,8 @@ function importEvents(list){const from=addDays(today(),-30),to=addDays(today(),3
  S.sample=false;S.cfg.lastImport=Date.now();save();return{n,dup,lo,hi}}
 function openSheet(){$('#sheetBg').hidden=false;$('#impSheet').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('#impSheet .big').focus(),60)}
 function closeSheet(){$('#sheetBg').hidden=true;$('#impSheet').hidden=true;document.body.style.overflow=''}
-$('#sheetBg').addEventListener('click',closeSheet);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#impSheet').hidden)closeSheet()});
+$('#sheetBg').addEventListener('click',()=>{closeSheet();closeSend()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#impSheet').hidden)closeSheet();if(!$('#sendSheet').hidden)closeSend()}});
 let impSnap=null;
 function snapImport(){impSnap={events:S.events.slice(),anniv:S.anniv.slice(),at:Date.now()}}
 function impNote(msg){$('#impLast').innerHTML=esc(msg)+(impSnap?' <button class="act" data-act="impUndo" style="margin-left:4px">방금 가져오기 되돌리기</button>':'')}
@@ -960,25 +1040,42 @@ document.addEventListener('click',e=>{
  else if(act==='clearChat'){S.chat=[];save();toast('대화를 지웠어요')}
  else if(act==='wipe'){if(Date.now()-wipeArm>4000){wipeArm=Date.now();b.textContent='한 번 더 누르면 전부 지워져요';setTimeout(()=>{b.textContent='모든 데이터 지우기'},4000);return}
   S=normalize({savedAt:0,tasks:[],events:[],notes:[],chat:[],cfg:S.cfg});b.textContent='모든 데이터 지우기';save();toast('모든 데이터를 지웠어요')}
- else if(act==='ics'){const ev=S.events.find(x=>x.id===id);if(ev)sendIcs([ev],`일정 ${ev.date} ${ev.t}`)}
- else if(act==='icsAll')sendIcs(S.events.filter(x=>x.date>=today()&&x.src!=='naver').sort(byDT),`다가오는 일정 ${today()}`);
+ else if(act==='ics'){const ev=S.events.find(x=>x.id===id);if(!ev)return;
+  if(ev.sent&&b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='다시 보내기?';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent='보냄 ✓'}},3000);toast('이미 보낸 일정이에요. 한 번 더 누르면 다시 보내요 (네이버에 두 번 들어갈 수 있어요)');return}
+  sendJob({kind:'ev',items:[ev],name:`일정 ${ev.date} ${ev.t}`})}
+ else if(act==='icsAll'){const list=S.events.filter(x=>x.date>=today()&&x.src!=='naver'&&!x.sent).sort(byDT);if(!list.length){toast('보낼 일정이 없어요. 모두 이미 보냈어요');return}sendJob({kind:'ev',items:list,name:`다가오는 일정 ${today()}`})}
+ else if(act==='evEdit'){const ev=S.events.find(x=>x.id===id);if(!ev)return;if(ev.src==='naver'){toast('네이버에서 가져온 일정은 네이버 캘린더에서 고쳐 주세요. 다시 가져오면 반영돼요');return}openEvForm(ev)}
+ else if(act==='evDel'){if(editEv){const id2=editEv;closeEvForm();del('events',id2)}}
+ else if(act==='anEdit'){const a=S.anniv.find(x=>x.id===id);if(!a)return;if(a.src==='naver'){toast('네이버에서 가져온 기념일은 네이버 캘린더에서 고쳐 주세요');return}openAnForm(a)}
+ else if(act==='tkEdit'){editTk=id;rTasksOnly();setTimeout(()=>{const i=document.querySelector('.pane:not([hidden]) .tkEt');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},30)}
+ else if(act==='tkCancel'){editTk=null;render()}
+ else if(act==='tkSave'){const x=S.tasks.find(t=>t.id===id);const row=b.closest('.tk');const v=(row.querySelector('.tkEt')||{}).value||'';if(!v.trim()){toast('할 일을 입력해 주세요');return}if(blocked(v))return;
+  if(x){x.t=v.trim().slice(0,200);x.due=okD((row.querySelector('.tkEd')||{}).value||'');x.pri=!!(row.querySelector('.tkEp')||{}).checked}editTk=null;save();toast('고쳤어요')}
+ else if(act==='sendHelp')openSend(null);
+ else if(act==='closeSend')closeSend();
+ else if(act==='sendGo'){S.cfg.scReady=$('#sendReady').checked;const j=pendingSend;pendingSend=null;closeSend();if(j)doSend(j,'sc');else save()}
+ else if(act==='sendIcsGo'){const j=pendingSend;pendingSend=null;closeSend();if(j)doSend(j,'ics')}
  else if(act==='lockNow')lockNow();
  else if(act==='setPw')setPw();
  else if(act==='offPw')offPw();
  else if(act==='backup')backup();
  else if(act==='openImp')openSheet();
+ else if(act==='checkUpd')checkUpdate();
+ else if(act==='reloadApp'){persistP.then(()=>location.reload())}
  else if(act==='closeImp')closeSheet();
- else if(act==='evOpen'){$('#fEvent').hidden=false;$('#evOpenB').hidden=true;$('#evT').focus()}
- else if(act==='evClose'){$('#fEvent').hidden=true;$('#evOpenB').hidden=false}
- else if(act==='anOpen'){$('#fAnn').hidden=false;$('#anOpenB').hidden=true;$('#anT').focus()}
- else if(act==='anClose'){$('#fAnn').hidden=true;$('#anOpenB').hidden=false}
+ else if(act==='evOpen')openEvForm(null);
+ else if(act==='evClose')closeEvForm();
+ else if(act==='anOpen'){openAnForm(null);$('#anT').focus()}
+ else if(act==='anClose')closeAnForm();
  else if(act==='impClip'){if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(doImport).catch(()=>{toast('붙여넣기가 허용되지 않았어요. 아래 칸에 길게 눌러 붙여넣어 주세요');$('#impT').focus()});else{toast('아래 칸에 길게 눌러 붙여넣어 주세요');$('#impT').focus()}}
  else if(act==='impFile')$('#impF').click();
  else if(act==='impUndo'){if(!impSnap){toast('되돌릴 가져오기가 없어요');return}S.events=impSnap.events;S.anniv=impSnap.anniv;impSnap=null;save();$('#impLast').textContent='방금 가져오기를 되돌렸어요.';toast('가져오기 전으로 되돌렸어요')}
  else if(act==='impAnnText')importAnniv($('#impT').value);
  else if(act==='impAnnClip'){if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(importAnniv).catch(()=>{toast('붙여넣기가 허용되지 않았어요. 아래 칸에 붙여넣고 \'붙여넣은 내용을 기념일로\'를 누르세요');$('#impT').focus()});else{toast('칸에 붙여넣고 \'붙여넣은 내용을 기념일로\'를 누르세요');$('#impT').focus()}}
- else if(act==='annIcs'){const a=S.anniv.find(x=>x.id===id);if(a)sendAnnIcs([a],`기념일 ${a.t}`)}
- else if(act==='annIcsAll')sendAnnIcs(S.anniv,`기념일 전체 ${today()}`);
+ else if(act==='annIcs'){const a=S.anniv.find(x=>x.id===id);if(!a)return;
+  if(a.sent&&b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='다시 보내기?';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent='보냄 ✓'}},3000);toast('이미 보낸 기념일이에요. 한 번 더 누르면 다시 보내요');return}
+  sendJob({kind:'an',items:[a],name:`기념일 ${a.t}`})}
+ else if(act==='annIcsAll'){const list=S.anniv.filter(a=>a.src!=='naver'&&!a.sent);if(!list.length){toast('보낼 기념일이 없어요. 모두 이미 보냈어요');return}sendJob({kind:'an',items:list,name:`기념일 전체 ${today()}`})}
  else if(act==='impText')doImport($('#impT').value);
  else if(act==='impClear'){const n=S.events.filter(x=>x.src==='naver').length;if(!n){toast('가져온 네이버 일정이 없어요');return}
   if(Date.now()-wipeArm>4000){wipeArm=Date.now();b.textContent=`한 번 더 누르면 ${n}개를 지워요`;setTimeout(()=>{b.textContent='가져온 일정 모두 지우기'},4000);return}
@@ -1015,8 +1112,11 @@ $('[data-act=restore]').addEventListener('click',e=>{if(pendingRestore&&Date.now
 
 $('#fTask').addEventListener('submit',e=>{e.preventDefault();const v=$('#tkT').value.trim();if(!v||blocked(v))return;
  S.tasks.unshift({id:uid(),t:v,done:false,due:okD($('#tkD').value),pri:$('#tkP').checked});e.target.reset();save();$('#tkT').focus()});
-$('#fEvent').addEventListener('submit',e=>{e.preventDefault();const v=$('#evT').value.trim(),d=okD($('#evD').value),nt=$('#evN').value.trim();if(!v||!d||blocked(v+' '+nt))return;
- S.events.push({id:uid(),t:v,date:d,time:okT($('#evH').value),note:nt});e.target.reset();$('#evD').value=today();$('#fEvent').hidden=true;$('#evOpenB').hidden=false;save();toast(`${dLabel(d)} 일정을 추가했어요`)});
+$('#fEvent').addEventListener('submit',e=>{e.preventDefault();const v=$('#evT').value.trim(),d=okD($('#evD').value),nt=$('#evN').value.trim(),tm=okT($('#evH').value);if(!v||!d||blocked(v+' '+nt))return;
+ if(editEv){const x=S.events.find(y=>y.id===editEv);if(x){const changed=x.t!==v||x.date!==d||(x.time||'')!==tm||(x.note||'')!==nt;const wasSent=x.sent;
+   Object.assign(x,{t:v,date:d,time:tm,note:nt});if(changed&&wasSent)x.sent=false;closeEvForm();save();
+   toast(changed&&wasSent?'고쳤어요. 네이버에 이미 보낸 일정이라 네이버에서 예전 것을 지우고 다시 보내 주세요':'고쳤어요')}else closeEvForm();return}
+ S.events.push({id:uid(),t:v,date:d,time:tm,note:nt});closeEvForm();save();toast(`${dLabel(d)} 일정을 추가했어요`)});
 $('#fNote').addEventListener('submit',e=>{e.preventDefault();const v=$('#ntB').value.trim();if(!v||blocked(v))return;S.notes.push({id:uid(),body:v,at:Date.now()});e.target.reset();save()});
 $('#nq').addEventListener('input',()=>{if(S)rNotes()});
 $('#fAsk').addEventListener('submit',e=>{e.preventDefault();const v=$('#q').value.trim();if(v){$('#q').value='';ask(v)}});
@@ -1026,10 +1126,11 @@ $('#cfKeep').addEventListener('change',e=>{S.cfg.keep=e.target.value;save();toas
 $('#cfAuto').addEventListener('change',e=>{S.cfg.auto=e.target.value;save();armAuto()});
 $('#cfAlarm').addEventListener('change',e=>{S.cfg.alarm=e.target.value;save()});
 $('#cfAnnAlarm').addEventListener('change',e=>{S.cfg.annAlarm=e.target.value;save()});
+$('#cfSend').addEventListener('change',e=>{S.cfg.sendMode=e.target.value;save()});
 
 function rSet(){
  if(document.activeElement!==$('#cfName'))$('#cfName').value=S.cfg.name;
- $('#cfVoice').checked=!!S.cfg.voice;$('#voiceWrap').hidden=!SYN;$('#cfKeep').value=S.cfg.keep;$('#cfAuto').value=S.cfg.auto;$('#cfAlarm').value=S.cfg.alarm;$('#cfAnnAlarm').value=S.cfg.annAlarm;
+ $('#cfVoice').checked=!!S.cfg.voice;$('#voiceWrap').hidden=!SYN;$('#cfKeep').value=S.cfg.keep;$('#cfAuto').value=S.cfg.auto;$('#cfAlarm').value=S.cfg.alarm;$('#cfAnnAlarm').value=S.cfg.annAlarm;$('#cfSend').value=S.cfg.sendMode||'sc';
  $('#lkOff').hidden=!!KEY;$('#lkOn').hidden=!KEY;$('#autoWrap').hidden=!KEY;
  $('#lkState').innerHTML=KEY?'<b class="ok">잠금 켜짐</b><span class="small">데이터가 AES-256으로 암호화되어 저장돼요. 암호를 잊으면 되찾을 수 없으니 꼭 기억해 두세요.</span>'
   :HAS_CRYPTO?'<b>잠금 꺼짐</b><span class="small">암호를 정하면 앱을 열 때마다 암호를 묻고, 저장된 데이터 전체를 암호화해요.</span>':'<b>이 화면에서는 암호화를 쓸 수 없어요</b><span class="small">https 주소로 열면 쓸 수 있어요.</span>';
@@ -1044,14 +1145,30 @@ function start(){
  showTab(location.hash.slice(1));render();rSpk();
  if(!REC||!REC.enc)persistP=persist();else storeRec=REC;
  armAuto();
- setInterval(()=>{if(!editId&&document.activeElement?.id!=='edT')render()},60000);
+ setInterval(()=>{if(!editId&&!editTk&&document.activeElement?.id!=='edT')render()},60000);
  if(!SR&&IOS&&!S.chat.length)$('#hint').textContent='키보드의 받아쓰기(마이크) 버튼을 누르면 말로 입력할 수 있어요.';
  const lb=S.cfg.lastBackup;if(!S.sample&&(S.tasks.length+S.events.length+S.notes.length)>5&&(!lb||Date.now()-lb>14*864e5))setTimeout(()=>toast('백업한 지 오래됐어요. 설정에서 백업 파일을 만들어 두세요'),1500);
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 }
 addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
 const setOff=()=>{$('#off').hidden=navigator.onLine};addEventListener('online',setOff);addEventListener('offline',setOff);setOff();
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+const APP_VER='1.5';
+let swReg=null;
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r;r.update().catch(()=>{})}).catch(()=>{});
+ let hadCtl=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl&&S)toast('새 버전이 준비됐어요',true,'reloadApp','새로고침');hadCtl=true});
+ addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&swReg)swReg.update().catch(()=>{})});
+}
+async function checkUpdate(){toast('새 버전을 확인하는 중…');
+ try{const res=await fetch('index.html?v='+Date.now(),{cache:'no-store'});const txt=await res.text();const m=txt.match(/const APP_VER='([\d.]+)'/);
+  const latest=m?m[1]:'';
+  if(latest&&latest!==APP_VER){toast(`새 버전 ${latest}이 있어요. 적용하는 중…`);await persistP;
+   try{if(swReg)await swReg.update()}catch(e){}
+   try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
+   setTimeout(()=>location.reload(),600)}
+  else toast(latest?`최신 버전(${APP_VER})이에요`:'버전을 확인하지 못했어요')}
+ catch(e){toast('인터넷에 연결된 상태에서 다시 눌러 주세요')}}
 
 if(REC&&REC.enc){if(HAS_CRYPTO)showLock();else{$('#lock').hidden=false;$('#lkE').textContent='이 화면에서는 암호를 풀 수 없어요. https 주소로 열어 주세요';$('#lkB').disabled=true}}
 else{S=normalize(REC);start()}
